@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skeo AI — the AI workspace that lives on your device</title>
+<meta name="description" content="Chat, write scripts and make illustrations in your browser. No account needed, or connect any OpenAI-compatible model.">
+<meta name="theme-color" content="#0c0d18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%237456e9'/%3E%3Cpath d='M34 12c-5-5-17-5-22 2-6 9 4 12 12 14 5 1 7 3 5 5-3 4-11 3-15-1l-5 6c8 8 24 7 30-2 6-10-4-15-13-17-5-1-7-2-5-4 2-3 8-3 12 2z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one left-aligned column of bands; hero pairs headline with an orbiting-logo scene; the live app sits in a framed window mid-page. */
+:root{
+  --bg:#0c0d18;
+  --surface:#161828;
+  --surface-2:#1e2034;
+  --line:#ffffff17;
+  --fg:#f1eefb;
+  --muted:#a9abc3;
+  --violet:#a994ff;
+  --violet-deep:#7456e9;
+  --cyan:#77e3e8;
+  --mint:#72e0b4;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --text:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--text);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:6px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:11px;font:800 22px/1 var(--display);letter-spacing:-.04em;text-decoration:none}
+.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#b49aff,#6851ef 55%,#37c5da);color:#fff;box-shadow:0 0 22px #8060ff40;flex-shrink:0}
+.mark svg{width:23px;height:23px}
+nav.links{display:flex;align-items:center;gap:6px}
+nav.links a{padding:8px 12px;border-radius:9px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
+nav.links a:hover{color:var(--fg);background:var(--surface)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font:600 15px/1 var(--text);text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn-primary{background:linear-gradient(110deg,var(--violet-deep),#8d65f1);border-color:#a28aff;color:#fff;box-shadow:0 6px 22px #6849ec35}
+.btn-primary:hover{background:linear-gradient(110deg,#8467f5,#9c78ff)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--fg)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-sm{padding:9px 15px;font-size:14px}
+@media(max-width:700px){nav.links a.hide-s{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;padding:56px 0 72px}
+.eyebrow{font:600 11px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--violet);margin:0 0 18px}
+h1{font:800 clamp(40px,6.2vw,76px)/1.02 var(--display);letter-spacing:-.045em;margin:0 0 20px;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(100deg,#c8b8ff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:18px;color:var(--muted);max-width:50ch;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.fine{margin:18px 0 0;font-size:13px;color:#8b8da6}
+.scene{position:relative;aspect-ratio:1/1;max-width:420px;width:100%;margin-left:auto;display:grid;place-items:center}
+.scene::before{content:"";position:absolute;inset:8%;background:radial-gradient(circle,#6a4fe055,transparent 65%);filter:blur(30px)}
+.scene svg.orbits{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:drift 11s ease-in-out infinite}
+.scene .mark{position:relative;width:34%;aspect-ratio:1;height:auto;border-radius:28%;transform:rotate(-7deg);box-shadow:0 0 60px #8764ff80,0 14px 40px #0008;border:1px solid #d4c4ff88;animation:bob 5s ease-in-out infinite}
+.scene .mark svg{width:62%;height:62%}
+@keyframes drift{50%{transform:rotate(5deg) scale(1.03)}}
+@keyframes bob{50%{transform:rotate(-7deg) translateY(-8px)}}
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding:32px 0 48px}.scene{max-width:240px;margin:0}}
+
+/* bands */
+.band{padding:72px 0;border-top:1px solid var(--line)}
+h2{font:700 clamp(28px,4vw,44px)/1.1 var(--display);letter-spacing:-.035em;margin:0 0 14px;text-wrap:balance}
+.band-intro{color:var(--muted);max-width:58ch;margin:0 0 40px}
+
+/* features: a wide lead item beside a stacked pair, then a row of three */
+.feat{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.f{background:linear-gradient(145deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0}
+.f h3{font:700 19px/1.2 var(--display);letter-spacing:-.02em;margin:14px 0 8px}
+.f p{margin:0;color:var(--muted);font-size:15px}
+.f .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--violet);background:#a18aff1c;border:1px solid #a18aff38}
+.f .ic svg{width:21px;height:21px}
+.f.cy .ic{color:var(--cyan);background:#41c5db18;border-color:#41c5db38}
+.f.mn .ic{color:var(--mint);background:#55d49b18;border-color:#55d49b38}
+.f.w3{grid-column:span 3}.f.w2{grid-column:span 2}
+.f.lead{grid-column:span 4;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.f.lead h3{font-size:26px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.chip{font-size:12px;padding:5px 10px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);color:#cfd0e4}
+@media(max-width:860px){.f.w3,.f.w2,.f.lead{grid-column:span 6}.f.lead{grid-template-columns:1fr}}
+
+/* workspaces */
+.ws{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pane{border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden;min-width:0}
+.pane header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font:700 17px/1 var(--display);letter-spacing:-.02em}
+.pane header .mark{width:28px;height:28px;border-radius:9px}.pane header .mark svg{width:18px;height:18px}
+.chat{padding:18px;display:grid;gap:12px}
+.bubble{padding:11px 14px;border-radius:14px;font-size:14px;max-width:92%;min-width:0;overflow-wrap:anywhere}
+.u{justify-self:end;background:#7456e9;color:#fff;border-bottom-right-radius:4px}
+.a{background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:4px;color:#dcdcee}
+pre.code{margin:8px 0 0;padding:12px;background:#0c0d18;border:1px solid var(--line);border-radius:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9f1f3;overflow-x:auto}
+.pane .desc{padding:0 18px 20px;color:var(--muted);font-size:14px;margin:0}
+@media(max-width:820px){.ws{grid-template-columns:1fr}}
+
+/* studio */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.styles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.sw{border-radius:16px;aspect-ratio:16/10;border:1px solid var(--line);position:relative;overflow:hidden}
+.sw span{position:absolute;left:12px;bottom:10px;font:600 13px/1 var(--text);color:#fff;text-shadow:0 1px 6px #0008}
+.sw.cin{background:linear-gradient(180deg,#171346,#8655b1 55%,#ffb58f 80%,#50467f)}
+.sw.pas{background:linear-gradient(180deg,#7776b9,#efb4ce 55%,#ffe1b5 80%,#7465a7)}
+.sw.viv{background:linear-gradient(180deg,#25106a,#db32a8 55%,#ffb23c 80%,#6637b7)}
+.sw.mon{background:linear-gradient(180deg,#202633,#657084 55%,#d6dce8 80%,#454e62)}
+.sw::after{content:"";position:absolute;width:26%;aspect-ratio:1;border-radius:50%;right:14%;top:16%;background:#ffffffb8;filter:blur(1px)}
+.ticks{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
+.ticks li{display:flex;gap:10px;color:var(--muted);font-size:15px}
+.ticks li::before{content:"";flex:0 0 7px;height:7px;margin-top:9px;border-radius:50%;background:var(--cyan)}
+@media(max-width:820px){.split{grid-template-columns:1fr;gap:28px}}
+
+/* model connect */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{background:#0c0d18;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9f1f3;overflow-x:auto;white-space:nowrap}
+.field small{display:block;font:500 11px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:#8b8da6;margin-bottom:7px}
+@media(max-width:820px){.conn{grid-template-columns:1fr}}
+
+/* live app */
+.frame{border:1px solid #ffffff26;border-radius:20px;background:var(--surface);box-shadow:0 30px 80px #0009,0 0 0 1px #0004;overflow:hidden}
+.frame-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:#8b8da6}
+.frame-bar i{width:10px;height:10px;border-radius:50%;background:#ffffff22}
+.frame-bar span{margin-left:8px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame iframe{display:block;width:100%;height:min(760px,82vh);min-height:560px;border:0;background:#0d0e18}
+.openrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px;color:var(--muted);font-size:14px}
+
+/* credits + footer */
+.credit{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#302844,#1b1e30);border:1px solid #51466c;border-radius:20px;padding:28px}
+.credit h2{font-size:28px;margin:0 0 6px}.credit p{margin:0;color:var(--muted)}
+.credit .row{display:flex;flex-wrap:wrap;gap:10px}
+footer{border-top:1px solid var(--line);padding:28px 0 36px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;color:#8b8da6;font-size:13px}
+footer a{text-decoration:none}footer a:hover{color:var(--fg)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+
+/* ---- refresh ---- */
+html{background:var(--bg)}
+nav.links a.btn-primary,nav.links a.btn-primary:hover{color:#fff;background:linear-gradient(110deg,var(--violet-deep),#8d65f1)}
+h1{font-size:clamp(40px,5.2vw,62px)}
+@media(min-width:861px){.f.w2:last-child{grid-column:span 6}}
+body{margin:0;background:radial-gradient(ellipse 70% 520px at 78% 0,#4b32a84d,transparent),radial-gradient(ellipse 55% 460px at 5% 8%,#11758a2e,transparent),var(--bg);background-repeat:no-repeat;padding:0;overflow-x:clip}
+.wrap{max-width:1152px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{position:sticky;top:0;z-index:20;background:#0c0d18cc;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff0f}
+.top{padding:13px 0}
+section[id]{scroll-margin-top:66px}
+.hero{padding:88px 0 96px}
+h1 em{display:block}
+.eyebrow{display:inline-block;padding:8px 13px;border:1px solid #a994ff45;border-radius:99px;background:#a994ff14}
+.btn{transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary:hover{box-shadow:0 10px 30px #7b5cff66}
+.band{padding:96px 0}
+.f,.pane{transition:transform .25s,border-color .25s,box-shadow .25s}
+.f:hover,.pane:hover{transform:translateY(-4px);border-color:#a994ff66;box-shadow:0 18px 40px #0006}
+.sw{margin:0;aspect-ratio:16/10;background:var(--surface)}
+.sw::after{display:none}
+.sw canvas{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.sw:hover canvas{transform:scale(1.06)}
+.frame-bar .expand,.frame-bar .exit{margin-left:auto;text-decoration:none;color:var(--fg);font:600 12px var(--text);background:#ffffff10;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.frame-bar .exit{display:none}
+.frame.full{position:fixed;inset:0;z-index:50;border:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.frame.full iframe{flex:1;height:auto;min-height:0}
+.frame.full .exit{display:block}.frame.full .expand{display:none}
+body.locked{overflow:hidden}
+body.locked .bar{display:none}
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:820px){.hero{padding:44px 0 56px}.band{padding:64px 0}}
+@media(max-width:420px){.top .brand{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="logo" viewBox="0 0 48 48"><path d="M34 12c-5-5-17-5-22 2-6 9 4 12 12 14 5 1 7 3 5 5-3 4-11 3-15-1l-5 6c8 8 24 7 30-2 6-10-4-15-13-17-5-1-7-2-5-4 2-3 8-3 12 2z" fill="currentColor"/></symbol></svg>
+
+<div class="bar"><div class="wrap">
+  <div class="top">
+    <a class="brand" href="#top" aria-label="Skeo AI home"><span class="mark"><svg><use href="#logo"/></svg></span>Skeo AI</a>
+    <nav class="links" aria-label="Main">
+      <a class="hide-s" href="#features">Features</a>
+      <a class="hide-s" href="#workspaces">Workspaces</a>
+      <a class="hide-s" href="#studio">Image Studio</a>
+      <a href="#try">Try it</a>
+      <a class="btn btn-primary btn-sm" href="#app">Open app</a>
+    </nav>
+  </div>
+</div></div>
+<div class="wrap">
+
+  <section class="hero" id="top">
+    <div>
+      <p class="eyebrow">Skeo 1.1 · Personal AI workspace</p>
+      <h1>An AI workspace that <em>lives on your device.</em></h1>
+      <p class="lede">Chat, write scripts and make illustrations from one app. Skeo 1.1 answers on your own machine with no account, or you can connect any OpenAI-compatible model when you want a bigger brain.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#app">Launch Skeo AI</a>
+        <a class="btn btn-ghost" href="#try">Try it on this page</a>
+      </div>
+      <p class="fine">No sign-up. Chats are saved in your browser on this device.</p>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg class="orbits" viewBox="0 0 280 280" fill="none">
+        <defs><linearGradient id="ol" x1="0" y1="0" x2="280" y2="280" gradientUnits="userSpaceOnUse"><stop stop-color="#A58AFF" stop-opacity=".1"/><stop offset=".5" stop-color="#A58AFF" stop-opacity=".85"/><stop offset="1" stop-color="#66DCE5" stop-opacity=".2"/></linearGradient></defs>
+        <ellipse cx="140" cy="140" rx="128" ry="52" transform="rotate(-24 140 140)" stroke="url(#ol)"/>
+        <ellipse cx="140" cy="140" rx="104" ry="68" transform="rotate(32 140 140)" stroke="url(#ol)" stroke-dasharray="3 6"/>
+        <circle cx="38" cy="182" r="5" fill="#B9A5FF"/><circle cx="236" cy="82" r="4" fill="#77E3E8"/><circle cx="212" cy="224" r="3" fill="#72e0b4"/>
+        <path d="M58 52v12m-6-6h12M232 168v10m-5-5h10" stroke="#BAA9FF" stroke-linecap="round"/>
+      </svg>
+      <span class="mark"><svg><use href="#logo"/></svg></span>
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <h2>Everything in one window</h2>
+    <p class="band-intro">Skeo keeps the tools you reach for most side by side, and keeps your conversations where you left them.</p>
+    <div class="feat">
+      <article class="f lead">
+        <div>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z"/></svg></span>
+          <h3>Skeo 1.1 runs locally</h3>
+          <p>The built-in model recognises topics on your device and picks the matching answer. It also handles quick arithmetic and starter templates for writing and planning. Teach it your own question and answer pairs in Model settings.</p>
+        </div>
+        <div>
+          <div class="chips" aria-label="Topics Skeo 1.1 knows">
+            <span class="chip">Space</span><span class="chip">Nature</span><span class="chip">Physics &amp; chemistry</span><span class="chip">Mathematics</span><span class="chip">History</span><span class="chip">Geography</span><span class="chip">Technology</span><span class="chip">Arts</span><span class="chip">Video games</span>
+          </div>
+        </div>
+      </article>
+      <article class="f w2 cy">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4m8-8 5 4-5 4m-3-11-2 14"/></svg></span>
+        <h3>Skeo Code</h3>
+        <p>A separate coding workspace with starter scripts in Python, JavaScript and HTML.</p>
+      </article>
+      <article class="f w2">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></span>
+        <h3>Image Studio</h3>
+        <p>Describe a scene and get an illustration drawn on your device. Download it as a PNG.</p>
+      </article>
+      <article class="f w2 mn">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4Zm16 0h-4a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h5Z"/></svg></span>
+        <h3>Knowledge library</h3>
+        <p>Search and filter the built-in topics, then ask Skeo about any of them in one click.</p>
+      </article>
+      <article class="f w2">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span>
+        <h3>Optional Wikipedia lookup</h3>
+        <p>Turn it on and unanswered questions are checked against English Wikipedia, with a source link.</p>
+      </article>
+      <article class="f w2 cy">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <h3>Private by default</h3>
+        <p>Conversations stay in your browser. Nothing leaves the device unless you connect an API or enable Wikipedia.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="band" id="workspaces">
+    <h2>Two workspaces, one switch</h2>
+    <p class="band-intro">Change workspace from the menu at the top left. Each keeps its own prompts and its own style of answer.</p>
+    <div class="ws">
+      <div class="pane">
+        <header><span class="mark"><svg><use href="#logo"/></svg></span>Skeo AI</header>
+        <div class="chat">
+          <div class="bubble u">What is photosynthesis?</div>
+          <div class="bubble a">Photosynthesis is how plants use light, water and carbon dioxide to make sugars. Oxygen is released during the process.</div>
+          <div class="bubble u">Help me plan a productive week.</div>
+          <div class="bubble a">Start with a simple plan: list your tasks, pick your three priorities, block time for each and review at the end of the day.</div>
+        </div>
+        <p class="desc">Brainstorming, writing starters, planning, explanations and quick sums.</p>
+      </div>
+      <div class="pane">
+        <header><span class="mark"><svg><use href="#logo"/></svg></span>Skeo Code</header>
+        <div class="chat">
+          <div class="bubble u">Python countdown timer</div>
+          <div class="bubble a">Starter script (python)
+<pre class="code">import time
+
+for seconds in range(10, 0, -1):
+    print(seconds)
+    time.sleep(1)
+print("Done!")</pre></div>
+        </div>
+        <p class="desc">Timers, dice rollers, task lists and a starter HTML page. Copy the result with one button.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="studio">
+    <div class="split">
+      <div>
+        <h2>Draw a scene from a sentence</h2>
+        <p class="band-intro" style="margin-bottom:0">Image Studio reads your description for a place and a mood, then paints an illustration straight onto a canvas. Nothing is uploaded and no API is needed.</p>
+        <ul class="ticks">
+          <li>Landscapes, cities, forests, oceans and space scenes</li>
+          <li>Colour words such as green, blue and red shift the palette</li>
+          <li>Generate again for a new variation, then download the PNG</li>
+        </ul>
+      </div>
+      <div class="styles" role="list" aria-label="Illustration styles">
+        <figure class="sw cin" role="listitem"><canvas width="640" height="400" data-style="cinematic" data-prompt="mountain forest at sunset" role="img" aria-label="Cinematic: mountain forest at sunset"></canvas><span>Cinematic</span></figure>
+        <figure class="sw pas" role="listitem"><canvas width="640" height="400" data-style="pastel" data-prompt="calm ocean" role="img" aria-label="Pastel: calm ocean"></canvas><span>Pastel</span></figure>
+        <figure class="sw viv" role="listitem"><canvas width="640" height="400" data-style="vivid" data-prompt="neon city" role="img" aria-label="Vibrant: neon city"></canvas><span>Vibrant</span></figure>
+        <figure class="sw mon" role="listitem"><canvas width="640" height="400" data-style="mono" data-prompt="planet in space" role="img" aria-label="Monochrome: planet in space"></canvas><span>Monochrome</span></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="models">
+    <h2>Bring a bigger model when you need one</h2>
+    <p class="band-intro">Open Model settings, enter an endpoint and Skeo sends your chat there instead of using the built-in model. Anything that speaks the OpenAI chat format works, including models you host yourself.</p>
+    <div class="conn">
+      <div class="f">
+        <h3 style="margin-top:0">Three fields</h3>
+        <div class="field"><small>API base URL</small>http://localhost:11434/v1</div>
+        <div class="field"><small>Model ID</small>llama3.2</div>
+        <div class="field"><small>API key (if required)</small>kept in memory for this session</div>
+      </div>
+      <div class="f">
+        <h3 style="margin-top:0">What to know</h3>
+        <ul class="ticks" style="margin-top:0">
+          <li>Requests go straight from your browser to the URL you enter.</li>
+          <li>Your provider has to allow browser requests.</li>
+          <li>The key is never saved. It clears when the page closes.</li>
+          <li>Leave the endpoint empty to go back to Skeo 1.1.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="try">
+    <h2>Try Skeo AI right here</h2>
+    <p class="band-intro">This is the real app. Pick a suggested prompt, open the Knowledge library or switch to Skeo Code from the menu.</p>
+    <div class="frame" id="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span>Skeo AI · runs in your browser</span><a class="expand" href="#app">Full screen ⤢</a><button type="button" class="exit" id="exitFull">Exit full screen ✕</button></div>
+      <iframe srcdoc="<!DOCTYPE html>
+<html lang=&quot;en&quot;><head><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;><title>Skeo AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101119;color:#e9eaf3;font:15px system-ui,-apple-system,Segoe UI,sans-serif}button,textarea,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #a69bff;outline-offset:3px}.layout{display:flex;height:100dvh;overflow:hidden}aside{width:258px;flex-shrink:0;background:#171821;border-right:1px solid #292a38;display:flex;flex-direction:column;padding:22px 15px;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:22px;letter-spacing:-1px}.mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,#b49aff,#6851ef 55%,#37c5da);box-shadow:0 0 22px #8060ff40;color:white}.mark svg{width:24px;height:24px}.new{border:1px solid #44405e;background:#26243a;border-radius:12px;padding:12px;text-align:left;font-weight:650}.section{font-size:11px;letter-spacing:1.8px;color:#9294aa;font-weight:700}.history{overflow:auto;flex:1}.entry{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 10px;border-radius:9px;color:#b7b8cb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry.active,.entry:hover{background:#29283d;color:white}.bottom{border-top:1px solid #303140;padding-top:14px;display:grid;gap:8px}.plain{border:0;background:transparent;text-align:left;padding:9px;border-radius:8px;color:#c7c7d8}.plain:hover{background:#29283d}main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 52% 30%,#1d1a32 0%,#101119 54%)}header{height:65px;border-bottom:1px solid #292a38;display:flex;align-items:center;justify-content:space-between;padding:0 25px}.pill{border:1px solid #3b3659;color:#c8bfff;background:#211e36;border-radius:30px;padding:7px 13px;font-size:13px}.status{font-size:12px;color:#a8a9be;display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#a291ff}.scroll{flex:1;overflow:auto;display:flex;flex-direction:column}.welcome{margin:auto;max-width:720px;width:100%;padding:30px 24px;text-align:center}.hero{width:76px;height:76px;border-radius:25px;margin:0 auto 22px}.hero svg{width:48px;height:48px}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-2.6px;line-height:1.08;margin:0 0 12px;background:linear-gradient(100deg,#fff,#c5b8ff 60%,#88d9e5);color:transparent;background-clip:text}.sub{color:#aeb0c6;font-size:16px;line-height:1.6;margin:0 0 30px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}.card{background:#1b1c2a;border:1px solid #333348;border-radius:16px;padding:17px;text-align:left;transition:.18s}.card:hover{border-color:#8979e8;transform:translateY(-2px);background:#222137}.icon{font-size:21px;display:block;margin-bottom:10px;color:#b4a4ff}.card strong{display:block;margin-bottom:4px}.card small{color:#a4a5ba;line-height:1.45}.messages{width:min(820px,100%);margin:0 auto;padding:25px 22px}.message{display:flex;gap:12px;margin:0 0 25px;align-items:flex-start}.avatar{flex-shrink:0;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:#38314f;font-size:12px;font-weight:700}.avatar.mark svg{width:21px}.body{min-width:0;flex:1}.name{font-size:13px;font-weight:700;color:#c8bfff;margin:3px 0 7px}.content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#e0e1ec}.composer-wrap{padding:8px 22px 17px;width:min(870px,100%);margin:0 auto}.composer{background:#1d1e2b;border:1px solid #44425c;border-radius:20px;padding:13px 13px 10px;box-shadow:0 8px 30px #0003}.composer textarea{display:block;width:100%;resize:none;min-height:48px;max-height:180px;background:none;border:0;color:white;outline:none;padding:3px 6px;line-height:1.5}.actions{display:flex;align-items:center;justify-content:space-between}.send{background:linear-gradient(135deg,#a18aff,#7056ef);border:0;border-radius:12px;width:38px;height:36px;font-size:21px;color:white}.send:disabled{opacity:.45;cursor:default}.hint{font-size:11px;color:#9294aa;text-align:center;margin-top:10px}.settings{border:1px solid #45445e;background:#1c1d2b;color:#eee;border-radius:18px;width:min(440px,94vw);padding:24px}.settings::backdrop{background:#0009}.settings h2{margin-top:0}.settings label{display:block;margin:14px 0 5px;color:#c8c9db}.settings input{width:100%;background:#11121c;border:1px solid #424358;border-radius:9px;padding:10px;color:white}.settings p{color:#aeb0c6;font-size:13px;line-height:1.5}.buttons{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.primary{background:#7458ef;border:0;border-radius:9px;padding:10px 16px}.menu{display:none}.hidden{display:none!important}@media(max-width:700px){aside{position:absolute;z-index:3;height:100%;left:0;top:0;box-shadow:8px 0 30px #0008}aside.closed{display:none}.menu{display:block}.cards{gap:8px}.card{padding:12px}header{padding:0 12px}.welcome{padding:20px 15px}.hero{width:56px;height:56px;margin-bottom:15px}.hero svg{width:35px}.sub{margin-bottom:16px}.composer-wrap{padding:8px 10px 12px}}
+.picker{position:relative}.picker-btn{width:100%;display:flex;align-items:center;gap:10px;background:#26243a;border:1px solid #44405e;border-radius:12px;padding:10px;font-weight:650;text-align:left}.mini-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#aa91ff,#7056ef);color:white}.model-menu{position:absolute;bottom:calc(100% + 8px);left:0;width:240px;padding:12px;background:#222232;border:1px solid #48465e;border-radius:14px;box-shadow:0 12px 35px #0007;z-index:5}.option{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:10px 8px;margin-top:4px}.option:hover,.option.selected{background:#34304d}.option small{display:block;color:#aeb0c6;margin:3px 0 0 22px;font-size:11px}
+/* Skeo visual system */
+body{background:#0b0c16}
+.layout{position:relative;isolation:isolate}
+aside{background:linear-gradient(165deg,#1b1b2b,#11121d 75%);border-color:#303044;z-index:2}
+.brand .mark{animation:logoGlow 5s ease-in-out infinite}
+main{position:relative;isolation:isolate;overflow:hidden;background:#0c0d19}
+main::before,main::after{content:&quot;&quot;;position:absolute;pointer-events:none;z-index:-1;inset:-35%;filter:blur(55px)}
+main::before{background:radial-gradient(ellipse at 38% 36%,#6047c64d,transparent 32%),radial-gradient(ellipse at 67% 58%,#148ca735,transparent 29%);animation:aurora 20s ease-in-out infinite alternate}
+main::after{background:radial-gradient(ellipse at 60% 26%,#ae67f526,transparent 25%);animation:aurora 27s ease-in-out infinite alternate-reverse}
+header{background:#11121cb8;backdrop-filter:blur(18px);border-color:#ffffff12}
+.status .dot{box-shadow:0 0 12px #a291ff;animation:pulse 2.5s ease-in-out infinite}
+.welcome{position:relative;animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both}
+.hero{position:relative;background:linear-gradient(140deg,#c1a6ff,#7651fa 48%,#35d0d0);box-shadow:0 0 30px #8465ff75,0 0 90px #795bff35;animation:float 4s ease-in-out infinite}
+.hero::before,.hero::after{content:&quot;&quot;;position:absolute;inset:-11px;border:1px solid #aa98ff55;border-radius:32px;pointer-events:none;animation:halo 4s ease-in-out infinite}
+.hero::after{inset:-21px;border-color:#aa98ff28;border-radius:40px;animation-delay:-2s}
+h1{background:linear-gradient(100deg,#fff 12%,#c6b5ff 38%,#85e3ed 60%,#fff 82%);background-size:220% auto;animation:shine 7s linear infinite}
+.sub{color:#b7b8d0}
+.card{position:relative;overflow:hidden;background:linear-gradient(135deg,#25243adc,#171a2bd9);border-color:#ffffff21;box-shadow:0 8px 22px #0002;transition:transform .25s,border-color .25s,box-shadow .25s}
+.card::before{content:&quot;&quot;;position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#bdaaff20 48%,transparent 75%);transform:translateX(-110%);transition:transform .6s;pointer-events:none}
+.card:hover::before{transform:translateX(110%)}
+.card:hover{transform:translateY(-5px);border-color:#a18aff;box-shadow:0 10px 30px #6f4eff30}
+.card .icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#a18aff20;border:1px solid #a18aff30;transition:transform .25s}
+.card:hover .icon{transform:rotate(-9deg) scale(1.08)}
+.card:nth-child(2) .icon{color:#7edce8;background:#41c5db19;border-color:#41c5db35}
+.card:nth-child(3) .icon{color:#d5a7ff;background:#bb74ff19;border-color:#bb74ff35}
+.card:nth-child(4) .icon{color:#93e0bd;background:#55d49b19;border-color:#55d49b35}
+.composer{background:linear-gradient(135deg,#252439ed,#1a1c2bed);border-color:#5a5279;backdrop-filter:blur(18px);transition:box-shadow .25s,border-color .25s}
+.composer:focus-within{border-color:#a18aff;box-shadow:0 0 0 3px #8c70ff25,0 8px 32px #0004}
+.send,.primary{transition:transform .2s,box-shadow .2s}.send:hover,.primary:hover{transform:translateY(-2px);box-shadow:0 4px 18px #8865ff66}
+button{transition:background .2s,color .2s,transform .2s}
+.picker-btn:hover,.new:hover,.pill:hover{background:#34304d}
+.message{animation:riseIn .28s ease both}
+.model-menu,.settings[open]{animation:popIn .2s ease both}
+.settings{background:linear-gradient(145deg,#242338,#171927);box-shadow:0 20px 70px #0008}
+@keyframes aurora{0%{transform:translate(-5%,-4%) rotate(-8deg) scale(1)}100%{transform:translate(7%,5%) rotate(10deg) scale(1.15)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes halo{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes shine{to{background-position:220% center}}
+@keyframes pulse{50%{opacity:.6;box-shadow:0 0 5px #a291ff}}
+@keyframes logoGlow{50%{box-shadow:0 0 25px #8060ff80}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.eyebrow{display:inline-flex;align-items:center;letter-spacing:2px;font-size:10px;font-weight:750;color:#c7b9ff;border:1px solid #9d83ff42;background:#8b68f31a;padding:7px 12px;border-radius:20px;margin-bottom:26px}.header-brand{display:flex;align-items:center;gap:9px;font-size:21px;letter-spacing:-.8px;white-space:nowrap;color:#fff}.header-brand .mark{width:30px;height:30px;border-radius:10px}.header-brand .mark svg{width:20px;height:20px}header .pill{margin-left:5px}@media(max-width:480px){header .pill{font-size:11px;padding:6px 8px}.header-brand{font-size:17px;gap:5px}.status{display:none}}h1{color:#e8e0ff;background:none;animation:none;-webkit-text-fill-color:currentColor}.header-brand strong{color:#fff;font-weight:800}.header-brand{font-size:24px}.header-brand .mark{flex-shrink:0}@media(max-width:480px){.header-brand{font-size:18px}}
+.studio{width:min(760px,94vw);max-height:90vh;overflow:auto}.studio-grid{display:grid;gap:12px}.studio textarea,.studio select{width:100%;background:#11121c;color:#eee;border:1px solid #424358;border-radius:10px;padding:10px;font:inherit}.studio canvas{width:100%;height:auto;border:1px solid #484563;border-radius:14px;background:#12131e;display:block}.studio-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.studio-tools button{border-radius:10px;padding:10px 14px}.studio-note{font-size:12px;color:#aaaec4}.studio-open{border:1px solid #514774;background:#302746;color:#e1d5ff;border-radius:12px;padding:10px 14px;font-weight:650}.studio-open:hover{background:#433459}.studio canvas[hidden]{display:none}
+.settings-tabs{display:flex;gap:6px;border-bottom:1px solid #424358;padding-bottom:12px;margin-bottom:18px}.settings-tabs button{border:0;background:transparent;border-radius:9px;padding:9px 12px;color:#bdbdd1}.settings-tabs .tab-active{background:#393151;color:#e1d5ff}.credit-card{background:linear-gradient(135deg,#302844,#202333);border:1px solid #51466c;border-radius:14px;padding:18px;margin-bottom:12px}.credit-icon{display:grid;place-items:center;background:#e43647;color:white;border-radius:9px;width:34px;height:30px}.credit-card h2{margin:12px 0 0}.credit-link{display:inline-block;background:#7458ef;color:white;text-decoration:none;border-radius:9px;padding:10px 14px;margin-top:6px}.settings [hidden]{display:none!important}.credit-links{display:flex;flex-wrap:wrap;gap:8px}.tiktok-link{display:inline-flex;align-items:center;gap:7px;background:#171821;border:1px solid #605577}.tiktok-link svg{color:#fff}.nav-wrap{position:relative;flex-shrink:0}.nav-trigger{width:36px;height:36px;border:1px solid #45415d;border-radius:11px;background:#252337;color:#ded5ff;font-size:19px;display:grid;place-items:center}.nav-trigger:hover,.nav-trigger[aria-expanded=true]{background:#3b3158}.nav-menu{position:absolute;top:calc(100% + 10px);left:0;width:220px;z-index:10;background:linear-gradient(145deg,#27243b,#191b29);border:1px solid #51496d;border-radius:15px;padding:10px;box-shadow:0 14px 40px #0008;animation:popIn .18s ease both}.nav-menu .section{padding:7px 8px}.nav-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:11px 9px;color:#e0dff0}.nav-menu button:hover{background:#3a3154}.nav-history{display:none!important}@media(max-width:700px){.nav-history{display:block!important}header>div{gap:6px!important}}@media(max-width:440px){header .pill{display:none}.header-brand{font-size:17px}}.side-close{display:none}@media(max-width:700px){.side-close{display:block;position:absolute;right:9px;top:9px;font-size:20px}}.nav-menu button.selected{background:#3a3154;color:#e1d5ff}.workspace-picker{position:relative}.workspace-btn{display:flex;align-items:center;gap:9px;border:1px solid #44405e;background:#252337;border-radius:12px;padding:5px 10px 5px 5px;color:#f5f1ff;white-space:nowrap}.workspace-btn strong{font-size:17px}.chevron{font-size:20px;color:#b9aaff;line-height:1}.workspace-menu{position:absolute;left:0;top:calc(100% + 9px);z-index:12;background:#222232;border:1px solid #51496d;border-radius:13px;padding:10px;min-width:200px;box-shadow:0 12px 35px #0008;animation:popIn .18s ease both}.workspace-menu .section{padding:7px}.workspace-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:10px;color:#e6e2f5}.workspace-menu button:hover,.workspace-menu button.selected{background:#393151}@media(max-width:440px){.workspace-btn{gap:5px}.workspace-btn strong{font-size:15px}}.workspace-btn{width:100%;border:0;background:transparent;padding:0;gap:10px}.workspace-btn strong{font-size:22px;letter-spacing:-1px}.workspace-btn .chevron{margin-left:auto}.workspace-menu{width:100%;min-width:190px}.workspace-picker{margin-bottom:2px}</style><style>
+/* Workspace visual refresh */
+:root{color-scheme:dark;--ink:#f2f0fa;--muted:#a4a6bd;--line:#ffffff16;--accent:#a994ff;--panel:#181927}
+body{background:#0d0e18;color:var(--ink)}
+.layout{background:#0d0e18}
+aside{width:272px;padding:24px 16px 16px;gap:18px;background:linear-gradient(165deg,#1a1a2a 0%,#12131e 70%);border-right:1px solid #303044}
+.workspace-btn{padding:2px 3px;min-height:44px}.workspace-btn .mark{width:40px;height:40px;border-radius:13px;box-shadow:0 4px 18px #7956ff50}.workspace-btn strong{font-size:22px;letter-spacing:-.8px}
+.workspace-btn .chevron{width:26px;height:26px;display:grid;place-items:center;background:#ffffff0b;border:1px solid #ffffff14;border-radius:8px;font-size:17px}
+.new{background:linear-gradient(110deg,#7456e9,#8d65f1);border:1px solid #a28aff;color:white;border-radius:12px;padding:12px 14px;box-shadow:0 5px 18px #6849ec28}
+.new:hover{background:linear-gradient(110deg,#8467f5,#9c78ff)}
+aside>.section{padding:8px 8px 0;color:#9698ae;font-size:10px;letter-spacing:1.7px}
+.history:empty::before{content:&quot;Your conversations will appear here.&quot;;display:block;padding:12px 9px;color:#777b93;font-size:13px;line-height:1.5}
+.entry{padding:11px 12px;margin:2px 0}.entry.active{background:#322a4b;color:#e6ddff}
+.bottom{gap:5px;border-color:#ffffff15;padding-top:14px}.bottom>.plain{font-size:14px;padding:10px 11px}.picker-btn{background:#222135;border-color:#413b5d}
+main{background:#10111d}
+main::before{inset:-25%;background:radial-gradient(ellipse at 42% 35%,#5336a64d,transparent 32%),radial-gradient(ellipse at 68% 46%,#16889e29,transparent 29%);filter:blur(60px);animation:aurora 24s ease-in-out infinite alternate}
+main::after{inset:0;filter:none;animation:none;background-image:radial-gradient(#b9b2ff25 .8px,transparent .8px);background-size:24px 24px;mask-image:linear-gradient(to bottom,#0009,transparent 72%);opacity:.45}
+header{height:66px;padding:0 24px;background:#11121c9c;border-bottom:1px solid #ffffff12;backdrop-filter:blur(20px)}
+.nav-trigger{width:38px;height:38px;background:#202131;border-color:#353549;border-radius:11px}
+.pill{background:#242137;border-color:#453b64;color:#d7cbff;padding:8px 14px;font-weight:600}
+.status{padding:7px 11px;border:1px solid #ffffff15;background:#191b29;border-radius:30px;color:#b7bbce}
+.status .dot{background:#72e0b4;box-shadow:0 0 10px #72e0b477;animation:none}
+.scroll{scrollbar-color:#403b58 transparent}
+.welcome{width:min(760px,100%);max-width:760px;padding:24px 24px 20px}
+.orb-scene{height:146px;width:280px;position:relative;margin:0 auto 2px;display:grid;place-items:center}
+.orbit-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:orbitDrift 9s ease-in-out infinite}
+.hero{width:76px;height:76px;margin:0;border-radius:24px;transform:rotate(-7deg);background:linear-gradient(145deg,#c4a8ff 0%,#8056f4 45%,#49c9dc 100%);border:1px solid #d4c4ff99;box-shadow:0 0 45px #8764ff70,0 10px 35px #08061075;animation:float 4.5s ease-in-out infinite}
+.hero::before,.hero::after{display:none}.hero svg{width:45px;height:45px;filter:drop-shadow(0 2px 3px #4e35a7)}
+.eyebrow{margin:0 0 12px;padding:5px 10px;font-size:9px;letter-spacing:2.1px;color:#c0adff;border:0;background:transparent}
+h1{font-size:clamp(38px,5vw,62px);font-weight:760;letter-spacing:-3px;line-height:1.04;margin:0 0 12px;color:#f1ebff;background:linear-gradient(110deg,#fff 18%,#c8b8ff 58%,#94e4e9);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:none}
+.sub{font-size:16px;color:#b1b2c9;line-height:1.55;margin:0 auto 30px}
+.prompt-label{display:flex;align-items:center;gap:12px;color:#a6a5bc;font-size:11px;letter-spacing:1.3px;text-transform:uppercase;font-weight:650;text-align:left;margin:0 0 12px}
+.prompt-line{height:1px;flex:1;background:linear-gradient(90deg,#ffffff22,transparent)}
+.cards{gap:12px}.card{min-height:112px;padding:15px 17px;border:1px solid #ffffff19;border-radius:15px;background:linear-gradient(135deg,#252438e8,#191b2be6);box-shadow:0 4px 18px #0002}
+.card strong{font-size:15px;font-weight:680;letter-spacing:-.2px}.card small{font-size:13px;color:#a8aac1}
+.card .icon{width:33px;height:33px;margin-bottom:9px;border-radius:10px}.card .icon svg{width:19px;height:19px}
+.card:hover{border-color:#9e83ff99;transform:translateY(-3px);box-shadow:0 9px 24px #7252ef22}
+.composer-wrap{width:min(850px,100%);padding:8px 24px 16px}
+.composer{border-radius:19px;background:linear-gradient(135deg,#242439f2,#191b2af2);border:1px solid #514867;box-shadow:0 12px 40px #0004;padding:14px 14px 10px}
+.composer textarea{min-height:42px;font-size:16px}.send{width:38px;height:36px;border-radius:11px;background:linear-gradient(135deg,#b09aff,#7452ee)}
+.hint{color:#898ca5;font-size:11px;margin-top:9px}
+.messages{width:min(800px,100%)}.message .content{font-size:15px}
+@keyframes orbitDrift{50%{transform:rotate(4deg) scale(1.025)}}
+@media(max-height:780px) and (min-width:701px){.orb-scene{height:110px}.orbit-art{height:110px}.hero{width:62px;height:62px}.sub{margin-bottom:18px}.card{min-height:95px;padding:11px 15px}.welcome{padding-top:10px}.eyebrow{margin-bottom:6px}}
+@media(max-width:700px){aside{width:258px}.welcome{padding:16px 16px 12px}.orb-scene{height:112px}.orbit-art{height:112px}.hero{width:60px;height:60px;border-radius:19px}.hero svg{width:35px;height:35px}h1{letter-spacing:-1.8px}.sub{margin-bottom:18px;font-size:14px}.card{min-height:105px;padding:10px 11px}.card small{font-size:12px}.composer-wrap{padding:8px 10px 12px}header{height:56px;padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.orbit-art,.hero,main::before{animation:none!important}}
+</style><style>
+.welcome{width:min(850px,100%);max-width:850px;padding:24px 24px 16px}
+.welcome-banner{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:214px;text-align:left;padding:26px 28px;margin-bottom:24px;border:1px solid #7965b05c;border-radius:22px;background:radial-gradient(ellipse at 85% 22%,#6851b95e,transparent 48%),linear-gradient(120deg,#27203e,#1a2036 75%,#173246);box-shadow:0 14px 42px #0003,inset 0 1px #ffffff14}
+.welcome-banner::before{content:&quot;&quot;;position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#d1c7ff55 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(110deg,transparent 32%,#000 100%);opacity:.6;pointer-events:none}
+.banner-copy{position:relative;z-index:1;flex:1;min-width:0}.welcome-banner .eyebrow{margin:0 0 8px;padding:0;letter-spacing:2px;font-size:10px}
+.welcome-banner h1{font-size:clamp(32px,4.5vw,52px);letter-spacing:-2.5px;line-height:1.1;margin:0 0 8px}
+.welcome-banner .sub{font-size:15px;max-width:340px;margin:0 0 15px;color:#c5c4db}
+.welcome-banner .orb-scene{width:220px;height:130px;flex-shrink:0;margin:0;opacity:.95}
+.library-open{background:#ffffff12;border:1px solid #b2a1ff55;color:#e1d8ff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:650}.library-open:hover{background:#a18aff30}.library-open span{margin-left:8px}
+.prompt-label{margin-bottom:12px}.card{min-height:100px;display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:12px;align-content:center;padding:16px}.card .icon{grid-row:1/3;width:36px;height:36px;margin:0}.card strong{align-self:end;margin:0 0 3px}.card small{align-self:start}
+.library{width:min(610px,94vw);max-height:85vh;overflow:auto}.library-filters{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0}.library-filters button{border:1px solid #48415e;background:#27243a;padding:6px 9px;border-radius:18px;font-size:12px}.library-filters button.selected{background:#7052d7;border-color:#a993ff;color:white}.library-results{display:grid;gap:7px;max-height:43vh;overflow:auto}.library-results button{display:flex;align-items:center;justify-content:space-between;text-align:left;border:1px solid #ffffff16;background:#242538;border-radius:10px;padding:10px 12px}.library-results small{color:#a99bcf;font-size:11px}.library-results button:hover{border-color:#a994ff}
+@media(max-width:700px){.welcome{padding:12px 12px}.welcome-banner{padding:17px;min-height:160px;margin-bottom:16px}.welcome-banner .orb-scene{width:95px;height:95px}.welcome-banner .hero{width:45px;height:45px;border-radius:14px}.welcome-banner .hero svg{width:26px;height:26px}.welcome-banner h1{font-size:30px;letter-spacing:-1.5px}.welcome-banner .sub{font-size:13px}.card{display:block;min-height:94px;padding:10px}.card .icon{width:28px;height:28px;margin-bottom:5px}.card strong,.card small{display:block}}
+@media(max-width:430px){.welcome-banner .orb-scene{display:none}}
+@media(max-height:780px) and (min-width:701px){.welcome-banner{min-height:170px;padding:16px 22px;margin-bottom:15px}.welcome{padding-top:10px}.card{min-height:75px;padding:10px 13px}}
+
+<link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap&quot;>
+<style>
+body{font-family:Inter,system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+h1,h2,.workspace-btn strong,.header-brand{font-family:&quot;Bricolage Grotesque&quot;,system-ui,sans-serif}
+header{position:relative;z-index:4}
+.send:disabled{transform:none;box-shadow:none}
+.messages{padding-top:32px}
+.message{margin-bottom:28px}
+.message:has(.avatar:not(.mark)){flex-direction:row-reverse}
+.message:has(.avatar:not(.mark)) .body{flex:0 1 auto;max-width:78%}
+.message:has(.avatar:not(.mark)) .name{display:none}
+.message:has(.avatar:not(.mark)) .content{background:linear-gradient(120deg,#6f52e4,#8862ee);color:#fff;padding:10px 15px;border-radius:18px 18px 5px 18px}
+.copy{margin-top:8px;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #ffffff1c;background:#ffffff08;color:#bfc0d6}
+.copy:hover{background:#a18aff2b;color:#fff}
+.codeblock{white-space:normal;margin:12px 0;border:1px solid #ffffff1c;border-radius:13px;overflow:hidden;background:#090a13}
+.codeblock>div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#ffffff0a;font-size:12px;color:#9ea0ba}
+.codeblock .copy{margin:0}
+.codeblock pre{margin:0;padding:14px;overflow:auto;white-space:pre;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cdf0f4}
+.typing{display:flex;gap:5px;padding:4px 0 20px 46px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#a994ff;animation:blink 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25;transform:translateY(-4px)}}
+.settings{max-height:90vh;overflow:auto}
+.settings::backdrop{background:#05060cbb;backdrop-filter:blur(6px)}
+.shade{display:none}
+@media(max-width:700px){aside:not(.closed)+.shade{display:block;position:fixed;inset:0;background:#05060c99;z-index:1}aside{z-index:3}.composer textarea{font-size:16px}.hint{display:none}}
+</style></head><body>
+<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; style=&quot;display:none&quot;><symbol id=&quot;logo&quot; viewBox=&quot;0 0 48 48&quot;><path d=&quot;M34 12c-5-5-17-5-22 2-6 9 4 12 12 14 5 1 7 3 5 5-3 4-11 3-15-1l-5 6c8 8 24 7 30-2 6-10-4-15-13-17-5-1-7-2-5-4 2-3 8-3 12 2z&quot; fill=&quot;currentColor&quot;/></symbol></svg>
+<div class=&quot;layout&quot;><aside id=&quot;side&quot; class=&quot;closed&quot;><button class=&quot;side-close plain&quot; id=&quot;sideClose&quot; aria-label=&quot;Close conversations&quot;>×</button><div class=&quot;workspace-picker&quot;><button id=&quot;workspaceBtn&quot; class=&quot;workspace-btn&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;workspaceMenu&quot;><span class=&quot;mark&quot;><svg><use href=&quot;#logo&quot;/></svg></span><strong id=&quot;workspaceLabel&quot;>Skeo AI</strong><span class=&quot;chevron&quot;>⌄</span></button><div id=&quot;workspaceMenu&quot; class=&quot;workspace-menu hidden&quot;><div class=&quot;section&quot;>SWITCH WORKSPACE</div><button id=&quot;switchAI&quot;>✦ &amp;nbsp; Skeo AI</button><button id=&quot;switchCode&quot;>⌘ &amp;nbsp; Skeo Code</button></div></div><button class=&quot;new&quot; id=&quot;newChat&quot;>＋ &amp;nbsp; New chat</button><div class=&quot;section&quot;>CONVERSATIONS</div><div class=&quot;history&quot; id=&quot;history&quot;></div><div class=&quot;bottom&quot;><button class=&quot;plain&quot; id=&quot;studioSide&quot;>✧ &amp;nbsp; Image Studio</button><div class=&quot;picker&quot;><div id=&quot;modelMenu&quot; class=&quot;model-menu hidden&quot;><div class=&quot;section&quot;>SELECT MODEL</div><button id=&quot;localOption&quot; class=&quot;option&quot;>✦ &amp;nbsp; Skeo 1.1 <small>Built-in local model</small></button><button id=&quot;apiOption&quot; class=&quot;option&quot;>◎ &amp;nbsp; Connected model <small id=&quot;apiDescription&quot;>Configure an API</small></button></div><button id=&quot;pickerBtn&quot; class=&quot;picker-btn&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;modelMenu&quot;><span class=&quot;mini-mark&quot;>✦</span><span id=&quot;pickerLabel&quot;>Skeo 1.1</span><span style=&quot;margin-left:auto&quot;>⌃</span></button></div><button class=&quot;plain&quot; id=&quot;settingsBtn&quot;>⚙ &amp;nbsp; Model settings</button><button class=&quot;plain&quot; id=&quot;clearBtn&quot;>Clear history</button></div></aside><div id=&quot;shade&quot; class=&quot;shade&quot;></div>
+<main><header><div style=&quot;display:flex;align-items:center;gap:10px&quot;><div class=&quot;nav-wrap&quot;><button class=&quot;nav-trigger&quot; id=&quot;navTrigger&quot; aria-label=&quot;Open Skeo menu&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;navMenu&quot;>☰</button><nav id=&quot;navMenu&quot; class=&quot;nav-menu hidden&quot; aria-label=&quot;Skeo options&quot;><div class=&quot;section&quot;>SKEO WORKSPACE</div><button id=&quot;navCodex&quot;>⌘ &amp;nbsp; Skeo Code</button><button id=&quot;navAI&quot;>✦ &amp;nbsp; Skeo AI</button><button id=&quot;navNew&quot;>＋ &amp;nbsp; New chat</button><button id=&quot;navStudio&quot;>✧ &amp;nbsp; Image Studio</button><button id=&quot;navSettings&quot;>⚙ &amp;nbsp; Model settings</button><button id=&quot;navCredits&quot;>♡ &amp;nbsp; Credits</button><button id=&quot;navHistory&quot; class=&quot;nav-history&quot;>▤ &amp;nbsp; Conversations</button></nav></div><button class=&quot;pill&quot; id=&quot;modelBtn&quot;>✦ &amp;nbsp; Skeo 1.1</button></div><span class=&quot;status&quot;><i class=&quot;dot&quot;></i><span id=&quot;status&quot;>Skeo 1.1 local</span></span></header>
+<div class=&quot;scroll&quot; id=&quot;scroll&quot;><section class=&quot;welcome&quot; id=&quot;welcome&quot;><div class=&quot;welcome-banner&quot;><div class=&quot;banner-copy&quot;><div class=&quot;eyebrow&quot;>SKEO WORKSPACE</div><h1 id=&quot;welcomeTitle&quot;>Meet Skeo AI</h1><p class=&quot;sub&quot; id=&quot;welcomeSub&quot;>Your personal AI workspace. What shall we work on today?</p><button class=&quot;library-open&quot; id=&quot;libraryOpen&quot;>▤ &amp;nbsp; Explore knowledge <span>↗</span></button></div><div class=&quot;orb-scene&quot; aria-hidden=&quot;true&quot;>
+<svg class=&quot;orbit-art&quot; viewBox=&quot;0 0 280 148&quot; fill=&quot;none&quot;>
+<defs><linearGradient id=&quot;orbitLine&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;280&quot; y2=&quot;148&quot; gradientUnits=&quot;userSpaceOnUse&quot;><stop stop-color=&quot;#A58AFF&quot; stop-opacity=&quot;.08&quot;/><stop offset=&quot;.5&quot; stop-color=&quot;#A58AFF&quot; stop-opacity=&quot;.8&quot;/><stop offset=&quot;1&quot; stop-color=&quot;#66DCE5&quot; stop-opacity=&quot;.15&quot;/></linearGradient></defs>
+<ellipse cx=&quot;140&quot; cy=&quot;74&quot; rx=&quot;118&quot; ry=&quot;34&quot; transform=&quot;rotate(-17 140 74)&quot; stroke=&quot;url(#orbitLine)&quot;/>
+<ellipse cx=&quot;140&quot; cy=&quot;74&quot; rx=&quot;95&quot; ry=&quot;47&quot; transform=&quot;rotate(23 140 74)&quot; stroke=&quot;url(#orbitLine)&quot; stroke-dasharray=&quot;3 5&quot;/>
+<circle cx=&quot;35&quot; cy=&quot;91&quot; r=&quot;4&quot; fill=&quot;#B9A5FF&quot;/><circle cx=&quot;229&quot; cy=&quot;45&quot; r=&quot;3&quot; fill=&quot;#77E3E8&quot;/>
+<path d=&quot;M61 29v10m-5-5h10M222 106v8m-4-4h8&quot; stroke=&quot;#BAA9FF&quot; stroke-linecap=&quot;round&quot;/>
+</svg><div class=&quot;mark hero&quot;><svg><use href=&quot;#logo&quot;/></svg></div></div>
+</div><div class=&quot;prompt-label&quot;><span>Explore prompts</span><span class=&quot;prompt-line&quot;></span></div><div class=&quot;cards&quot; id=&quot;welcomeCards&quot;>
+<button class=&quot;card&quot; data-prompt=&quot;Help me brainstorm ideas for a creative project.&quot;><span class=&quot;icon&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z&quot;/></svg></span><strong>Brainstorm</strong><small>Explore fresh ideas and possibilities</small></button>
+<button class=&quot;card&quot; data-prompt=&quot;Help me write a professional email.&quot;><span class=&quot;icon&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;m4 20 4-1 12-12-3-3L5 16Z&quot;/><path d=&quot;m14 7 3 3&quot;/></svg></span><strong>Write something</strong><small>Draft and refine your writing</small></button>
+<button class=&quot;card&quot; data-prompt=&quot;Explain a complex topic to me in simple terms.&quot;><span class=&quot;icon&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/><circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot;/></svg></span><strong>Learn a topic</strong><small>Break down complex concepts</small></button>
+<button class=&quot;card&quot; data-prompt=&quot;Help me plan a productive week.&quot;><span class=&quot;icon&quot;><svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><rect x=&quot;4&quot; y=&quot;5&quot; width=&quot;16&quot; height=&quot;15&quot; rx=&quot;3&quot;/><path d=&quot;M8 3v4m8-4v4M4 10h16m-11 4h3&quot;/></svg></span><strong>Make a plan</strong><small>Organize tasks and next steps</small></button></div></section><div class=&quot;messages hidden&quot; id=&quot;messages&quot;></div></div>
+<div class=&quot;composer-wrap&quot;><form class=&quot;composer&quot; id=&quot;form&quot;><textarea id=&quot;input&quot; rows=&quot;1&quot; placeholder=&quot;Message Skeo AI…&quot; aria-label=&quot;Message Skeo AI&quot;></textarea><div class=&quot;actions&quot;><button type=&quot;button&quot; class=&quot;plain&quot; id=&quot;studioBtn&quot; style=&quot;padding:4px 6px;color:#c5b4ff&quot;>✧ Image Studio</button><button class=&quot;send&quot; id=&quot;send&quot; aria-label=&quot;Send message&quot; disabled>↑</button></div></form><div class=&quot;hint&quot;>Enter to send · Shift + Enter for a new line · Chats stored on this device</div></div></main></div>
+<dialog class=&quot;settings library&quot; id=&quot;library&quot;><div class=&quot;studio-tools&quot; style=&quot;justify-content:space-between&quot;><h2 style=&quot;margin:0&quot;>Knowledge library</h2><button class=&quot;plain&quot; id=&quot;libraryClose&quot;>Close ×</button></div><p>Browse Skeo’s built-in answers. Choose a topic to ask about it.</p><input id=&quot;librarySearch&quot; placeholder=&quot;Search topics…&quot; aria-label=&quot;Search knowledge&quot;><div id=&quot;libraryFilters&quot; class=&quot;library-filters&quot;></div><div id=&quot;libraryResults&quot; class=&quot;library-results&quot;></div><div id=&quot;libraryCount&quot; class=&quot;studio-note&quot;></div></dialog>
+<dialog class=&quot;settings studio&quot; id=&quot;studio&quot;><div class=&quot;studio-grid&quot;><div class=&quot;studio-tools&quot; style=&quot;justify-content:space-between&quot;><h2 style=&quot;margin:0&quot;>✧ Image Studio</h2><button class=&quot;plain&quot; id=&quot;studioClose&quot;>Close ×</button></div><div class=&quot;studio-note&quot;>Local illustrated image generator · No API required</div><label for=&quot;artPrompt&quot;>Describe your image</label><textarea id=&quot;artPrompt&quot; rows=&quot;3&quot; placeholder=&quot;A neon purple city at sunset&quot;></textarea><label for=&quot;artStyle&quot;>Illustration style</label><select id=&quot;artStyle&quot;><option value=&quot;cinematic&quot;>Cinematic</option><option value=&quot;pastel&quot;>Pastel</option><option value=&quot;vivid&quot;>Vibrant</option><option value=&quot;mono&quot;>Monochrome</option></select><div class=&quot;studio-tools&quot;><button class=&quot;primary&quot; id=&quot;generateArt&quot;>✦ Generate image</button><button class=&quot;plain&quot; id=&quot;downloadArt&quot; disabled>↓ Download PNG</button></div><canvas id=&quot;artCanvas&quot; width=&quot;1024&quot; height=&quot;640&quot; hidden></canvas><div id=&quot;artStatus&quot; class=&quot;studio-note&quot; role=&quot;status&quot;>Try a landscape, city, forest, ocean or space scene.</div></div></dialog>
+<dialog class=&quot;settings&quot; id=&quot;settings&quot;><div class=&quot;settings-tabs&quot;><button type=&quot;button&quot; id=&quot;settingsTab&quot; class=&quot;tab-active&quot; aria-pressed=&quot;true&quot;>Model settings</button><button type=&quot;button&quot; id=&quot;creditsTab&quot; aria-pressed=&quot;false&quot;>Credits</button></div><section id=&quot;creditsPanel&quot; hidden><div class=&quot;credit-card&quot;><span class=&quot;credit-icon&quot;>▶</span><h2>Created by SkeoYT_2</h2><p>Visit the official SkeoYT_2 YouTube channel.</p><div class=&quot;credit-links&quot;><a class=&quot;credit-link&quot; href=&quot;https://www.youtube.com/@SkeoYT_2&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;>YouTube ↗</a><a class=&quot;credit-link tiktok-link&quot; href=&quot;https://www.tiktok.com/@therealskeo&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;><svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; aria-hidden=&quot;true&quot; fill=&quot;currentColor&quot;><path d=&quot;M16.7 2c.3 2.7 1.8 4.3 4.3 4.5v3.2a8.8 8.8 0 0 1-4.2-1.2v6.7a6.8 6.8 0 1 1-6.8-6.8c.4 0 .8 0 1.2.1v3.4a3.5 3.5 0 1 0 2.2 3.3V2z&quot;/></svg> TikTok @therealskeo ↗</a></div></div><button type=&quot;button&quot; class=&quot;plain&quot; id=&quot;creditsClose&quot;>Close</button></section><form id=&quot;settingsForm&quot;><h2>Model settings</h2><p>Connect an OpenAI-compatible chat API to enable real AI responses. Leave the endpoint empty to use the built-in Skeo 1.1 model.</p><label for=&quot;endpoint&quot;>API base URL</label><input id=&quot;endpoint&quot; placeholder=&quot;http://localhost:11434/v1&quot;><label for=&quot;model&quot;>Model ID</label><input id=&quot;model&quot; placeholder=&quot;e.g. llama3.2&quot;><label for=&quot;key&quot;>API key (if required)</label><input id=&quot;key&quot; type=&quot;password&quot; autocomplete=&quot;off&quot; placeholder=&quot;Session only&quot;><p>Requests go directly to the URL you enter. Your provider must allow browser requests. The key stays in memory until this page closes.</p><hr style=&quot;border:0;border-top:1px solid #424358&quot;><label style=&quot;display:flex;align-items:center;gap:8px&quot;><input id=&quot;wikiEnabled&quot; type=&quot;checkbox&quot; style=&quot;width:auto&quot;> Enable Wikipedia lookup</label><p>When local knowledge has no answer, your question will be sent to English Wikipedia.</p><h3>Teach Skeo 1.1</h3><label for=&quot;teachQ&quot;>Example question</label><input id=&quot;teachQ&quot; placeholder=&quot;What is my project?&quot;><label for=&quot;teachA&quot;>Answer</label><input id=&quot;teachA&quot; placeholder=&quot;Enter the response&quot;><button type=&quot;button&quot; class=&quot;primary&quot; id=&quot;teachBtn&quot; style=&quot;margin-top:12px&quot;>Save local example</button><p id=&quot;teachStatus&quot; role=&quot;status&quot;></p><div class=&quot;buttons&quot;><button type=&quot;button&quot; class=&quot;plain&quot; id=&quot;cancel&quot;>Cancel</button><button class=&quot;primary&quot;>Save settings</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+function read(k,f){try{const v=JSON.parse(localStorage.getItem(k))??f;return Array.isArray(f)&amp;&amp;!Array.isArray(v)?f:v}catch{return f}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+let controller=null;
+let workspace=read('skeo-workspace','ai');
+let chats=read('skeo-chats',[]), active=null, config=read('skeo-config',{endpoint:'',model:''}), mode=read('skeo-mode',config.endpoint?'api':'local'), apiKey='', busy=false;
+function save(){try{localStorage.setItem('skeo-chats',JSON.stringify(chats));localStorage.setItem('skeo-config',JSON.stringify(config));localStorage.setItem('skeo-mode',JSON.stringify(mode));localStorage.setItem('skeo-workspace',JSON.stringify(workspace))}catch{}}
+function current(){return chats.find(c=>c.id===active)}
+function status(){const remote=mode==='api'&amp;&amp;!!config.endpoint;const label=remote?config.model:'Skeo 1.1';$('status').textContent=remote?'API configured':'Skeo 1.1 local';$('modelBtn').textContent='✦  '+label;$('pickerLabel').textContent=label;$('apiDescription').textContent=config.endpoint?config.model:'Configure an API';$('localOption').classList.toggle('selected',!remote);$('apiOption').classList.toggle('selected',remote)}
+function closePicker(){$('modelMenu').classList.add('hidden');$('pickerBtn').setAttribute('aria-expanded','false')}
+$('pickerBtn').onclick=()=>{const open=$('modelMenu').classList.toggle('hidden')===false;$('pickerBtn').setAttribute('aria-expanded',String(open))};
+$('localOption').onclick=()=>{if(busy)return;mode='local';save();status();closePicker();closeSide()};
+$('apiOption').onclick=()=>{if(busy)return;closePicker();if(!config.endpoint){settings();return}mode='api';save();status();closeSide()};
+document.addEventListener('click',e=>{if(!e.target.closest('.picker'))closePicker()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
+function render(){const c=current();$('welcome').classList.toggle('hidden',!!c);$('messages').classList.toggle('hidden',!c);$('history').replaceChildren();for(const item of chats){const b=document.createElement('button');b.className='entry'+(item.id===active?' active':'');b.textContent=item.title;b.onclick=()=>{if(busy)return;active=item.id;const w=item.workspace||(item.messages.some(m=>m.workspace==='codex')?'codex':'ai');if(w!==workspace){workspace=w;save();updateWorkspace()}closeSide();render()};$('history').append(b)}$('messages').replaceChildren();if(c)for(const m of c.messages){const row=document.createElement('div');row.className='message';const av=document.createElement('div');av.className='avatar'+(m.role==='assistant'?' mark':'');if(m.role==='assistant')av.innerHTML='<svg><use href=&quot;#logo&quot;/></svg>';else av.textContent='You';const body=document.createElement('div');body.className='body';const name=document.createElement('div');name.className='name';name.textContent=m.role==='assistant'?((m.workspace||c.workspace)==='codex'?'Skeo Code':'Skeo AI'):'You';const content=document.createElement('div');content.className='content';fill(content,m.content);body.append(name,content);if(m.role==='assistant'&amp;&amp;!content.querySelector('.codeblock'))body.append(copyButton('Copy',m.content));if(m.source&amp;&amp;m.source.startsWith('https://en.wikipedia.org/wiki/')){const link=document.createElement('a');link.href=m.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Source: Wikipedia ↗';link.style.color='#b9a8ff';body.append(link)}row.append(av,body);$('messages').append(row)}
+if(c&amp;&amp;busy){const t=document.createElement('div');t.className='typing';t.setAttribute('role','status');t.setAttribute('aria-label','Skeo is replying');t.innerHTML='<i></i><i></i><i></i>';$('messages').append(t)}
+$('scroll').scrollTop=c?$('scroll').scrollHeight:0}
+function copyButton(label,text){const b=document.createElement('button');b.type='button';b.className='copy';b.textContent=label;b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{ok=false}t.remove()}b.textContent=ok?'Copied ✓':'Copy unavailable';setTimeout(()=>b.textContent=label,1600)};return b}
+function fill(el,text){const parts=String(text).split(/```([\w+-]*)[^\S\n]*\n([\s\S]*?)(?:```|$)/);for(let i=0;i<parts.length;i+=3){const plain=parts[i].replace(/^\n+|\n+$/g,'');if(plain)el.append(document.createTextNode(plain));if(i+2<parts.length){const box=document.createElement('div');box.className='codeblock';const head=document.createElement('div'),lang=document.createElement('span'),pre=document.createElement('pre'),code=parts[i+2].replace(/\n$/,'');lang.textContent=parts[i+1]||'code';head.append(lang,copyButton('Copy code',code));pre.textContent=code;box.append(head,pre);el.append(box)}}}
+function closeSide(){if(innerWidth<=700)$('side').classList.add('closed')}
+function newChat(){if(busy)return;active=null;$('input').value='';grow();closeSide();render();$('input').focus()}
+
+const skeoTraining = [
+ {name:'greeting', examples:['hello','hi there','hey skeo','good morning','good evening','how are you'], answer:'Hello! I’m Skeo 1.1. What would you like to work on today?'},
+ {name:'identity', examples:['who are you','what is your name','what model are you','tell me about yourself','what is skeo'], answer:'I’m Skeo 1.1, a small locally trained assistant. I recognize a set of topics and select helpful responses on your device.'},
+ {name:'capabilities', examples:['what can you do','help me','show your capabilities','how do you work','what are your skills'], answer:'I can help with brainstorming, writing starters, planning, simple explanations and basic arithmetic. You can also teach me new responses in Model settings.'},
+ {name:'brainstorm', examples:['help me brainstorm ideas for a creative project.','brainstorm ideas','creative project ideas','give me ideas','help me think of concepts','suggest a creative project'], answer:'Here are three creative starters:\n1. Make a photo journal of your neighborhood.\n2. Create a short interactive story with branching choices.\n3. Design a weekly newsletter about a hobby.\nTell me your audience to narrow the ideas.'},
+ {name:'writing', examples:['help me write a professional email.','write an email','draft a professional email','help me write a letter','email template','write a message'], answer:'Here is a writing starter:\n\nHello [Name],\n\nI’m writing about [topic]. Could you please [request]? I appreciate your time and look forward to hearing from you.\n\nBest,\n[Your name]'},
+ {name:'planning', examples:['help me plan a productive week.','make a plan','plan my week','organize my tasks','help me be productive','create a schedule','weekly planning'], answer:'Start with a simple plan:\n1. List your tasks.\n2. Pick your three most important priorities.\n3. Block time for each priority.\n4. Review progress at the end of the day.'},
+ {name:'learning', examples:['explain a complex topic to me in simple terms.','explain a topic','teach me something','help me learn','explain complex concepts','how can I study'], answer:'Tell me the topic you want to learn. I can provide a limited set of explanations, or you can teach me a response for that topic in Model settings.'},
+ {name:'gravity', examples:['what is gravity','explain gravity','why do things fall'], answer:'Gravity is the attraction between objects with mass. Earth’s gravity pulls objects toward its center, which is why dropped objects fall.'},
+ {name:'photosynthesis', examples:['what is photosynthesis','explain photosynthesis','how do plants make food'], answer:'Photosynthesis is how plants use light, water and carbon dioxide to make sugars. Oxygen is released during the process.'},
+ {name:'thanks', examples:['thank you','thanks','cheers','that helped','thank you skeo'], answer:'You’re welcome!'}
+];
+skeoTraining.push(...[{&quot;name&quot;:&quot;solar system&quot;,&quot;examples&quot;:[&quot;What is the solar system?&quot;,&quot;solar system&quot;],&quot;answer&quot;:&quot;The solar system contains the Sun and the objects held by its gravity, including eight planets, moons, asteroids and comets.&quot;},{&quot;name&quot;:&quot;earth&quot;,&quot;examples&quot;:[&quot;What is Earth?&quot;,&quot;earth&quot;],&quot;answer&quot;:&quot;Earth is the third planet from the Sun and the only world known to support life. Its surface is mostly covered by water.&quot;},{&quot;name&quot;:&quot;mars&quot;,&quot;examples&quot;:[&quot;What is Mars?&quot;,&quot;mars&quot;],&quot;answer&quot;:&quot;Mars is the fourth planet from the Sun. It is a rocky world with a thin atmosphere, two small moons and a reddish surface.&quot;},{&quot;name&quot;:&quot;moon&quot;,&quot;examples&quot;:[&quot;What is the Moon?&quot;,&quot;moon&quot;],&quot;answer&quot;:&quot;The Moon is Earth’s natural satellite. Its gravitational pull contributes to ocean tides.&quot;},{&quot;name&quot;:&quot;sun&quot;,&quot;examples&quot;:[&quot;What is the Sun?&quot;,&quot;sun&quot;],&quot;answer&quot;:&quot;The Sun is the star at the center of our solar system. Nuclear fusion in its core produces the energy that reaches Earth as light and heat.&quot;},{&quot;name&quot;:&quot;black holes&quot;,&quot;examples&quot;:[&quot;Explain black holes&quot;,&quot;black holes&quot;],&quot;answer&quot;:&quot;A black hole is a region where gravity is so strong that light cannot escape from within its event horizon.&quot;},{&quot;name&quot;:&quot;stars&quot;,&quot;examples&quot;:[&quot;How do stars work?&quot;,&quot;stars&quot;],&quot;answer&quot;:&quot;Stars are enormous spheres of hot plasma. Most shine because nuclear fusion releases energy in their cores.&quot;},{&quot;name&quot;:&quot;water cycle&quot;,&quot;examples&quot;:[&quot;Explain the water cycle&quot;,&quot;water cycle&quot;],&quot;answer&quot;:&quot;Water evaporates, condenses into clouds and falls as precipitation. It then collects in rivers, oceans, ice and underground reservoirs.&quot;},{&quot;name&quot;:&quot;atoms&quot;,&quot;examples&quot;:[&quot;What is an atom?&quot;,&quot;atoms&quot;],&quot;answer&quot;:&quot;An atom is a basic unit of matter. It has a nucleus containing protons and usually neutrons, surrounded by electrons.&quot;},{&quot;name&quot;:&quot;molecules&quot;,&quot;examples&quot;:[&quot;What is a molecule?&quot;,&quot;molecules&quot;],&quot;answer&quot;:&quot;A molecule is a group of two or more atoms bonded together, such as the atoms in a water molecule.&quot;},{&quot;name&quot;:&quot;cells&quot;,&quot;examples&quot;:[&quot;What is a cell in biology?&quot;,&quot;cells&quot;],&quot;answer&quot;:&quot;A cell is a basic unit of life. Cells use membranes to separate their interiors from the surrounding environment.&quot;},{&quot;name&quot;:&quot;DNA&quot;,&quot;examples&quot;:[&quot;What is DNA?&quot;,&quot;DNA&quot;],&quot;answer&quot;:&quot;DNA is a molecule that stores genetic information. Its sequence helps provide instructions for making and maintaining living organisms.&quot;},{&quot;name&quot;:&quot;evolution&quot;,&quot;examples&quot;:[&quot;Explain evolution&quot;,&quot;evolution&quot;],&quot;answer&quot;:&quot;Evolution is the change in inherited traits of populations over generations. Natural selection is one mechanism that can drive it.&quot;},{&quot;name&quot;:&quot;ecosystem&quot;,&quot;examples&quot;:[&quot;What is an ecosystem?&quot;,&quot;ecosystem&quot;],&quot;answer&quot;:&quot;An ecosystem consists of organisms interacting with each other and with their physical environment.&quot;},{&quot;name&quot;:&quot;climate&quot;,&quot;examples&quot;:[&quot;What is climate change?&quot;,&quot;climate&quot;],&quot;answer&quot;:&quot;Climate change refers to long-term shifts in climate patterns. Recent global warming is primarily driven by human emissions of greenhouse gases.&quot;},{&quot;name&quot;:&quot;weather&quot;,&quot;examples&quot;:[&quot;What is weather?&quot;,&quot;weather&quot;],&quot;answer&quot;:&quot;Weather is the state of the atmosphere at a particular place and time, including temperature, wind and precipitation.&quot;},{&quot;name&quot;:&quot;ocean&quot;,&quot;examples&quot;:[&quot;What is the ocean?&quot;,&quot;ocean&quot;],&quot;answer&quot;:&quot;The ocean is the connected body of salt water covering most of Earth’s surface. It helps regulate climate and supports diverse ecosystems.&quot;},{&quot;name&quot;:&quot;electricity&quot;,&quot;examples&quot;:[&quot;Explain electricity&quot;,&quot;electricity&quot;],&quot;answer&quot;:&quot;Electricity involves electric charges. An electric current is the flow of charge through a material.&quot;},{&quot;name&quot;:&quot;energy&quot;,&quot;examples&quot;:[&quot;What is energy in physics?&quot;,&quot;energy&quot;],&quot;answer&quot;:&quot;Energy is a quantity that can be transferred or transformed. Examples include kinetic, thermal and chemical energy.&quot;},{&quot;name&quot;:&quot;light&quot;,&quot;examples&quot;:[&quot;What is light?&quot;,&quot;light&quot;],&quot;answer&quot;:&quot;Light is electromagnetic radiation. Visible light is the portion of the spectrum that human eyes can detect.&quot;},{&quot;name&quot;:&quot;sound&quot;,&quot;examples&quot;:[&quot;How does sound work?&quot;,&quot;sound&quot;],&quot;answer&quot;:&quot;Sound is a vibration that travels through a medium such as air, water or solid material.&quot;},{&quot;name&quot;:&quot;fractions&quot;,&quot;examples&quot;:[&quot;Explain fractions&quot;,&quot;fractions&quot;],&quot;answer&quot;:&quot;A fraction represents a part of a whole. In 3/4, the denominator tells you there are four equal parts and the numerator selects three.&quot;},{&quot;name&quot;:&quot;algebra&quot;,&quot;examples&quot;:[&quot;What is algebra?&quot;,&quot;algebra&quot;],&quot;answer&quot;:&quot;Algebra uses symbols to represent quantities and relationships. For example, in x + 2 = 5, x equals 3.&quot;},{&quot;name&quot;:&quot;geometry&quot;,&quot;examples&quot;:[&quot;What is geometry?&quot;,&quot;geometry&quot;],&quot;answer&quot;:&quot;Geometry studies shapes, sizes, positions and properties of space. It includes concepts such as angles, areas and volumes.&quot;},{&quot;name&quot;:&quot;pi&quot;,&quot;examples&quot;:[&quot;What is pi?&quot;,&quot;pi&quot;],&quot;answer&quot;:&quot;Pi is the ratio of a circle’s circumference to its diameter. Its approximate value is 3.14159.&quot;},{&quot;name&quot;:&quot;probability&quot;,&quot;examples&quot;:[&quot;What is probability?&quot;,&quot;probability&quot;],&quot;answer&quot;:&quot;Probability measures how likely an event is, from 0 for impossible to 1 for certain.&quot;},{&quot;name&quot;:&quot;statistics&quot;,&quot;examples&quot;:[&quot;What is statistics?&quot;,&quot;statistics&quot;],&quot;answer&quot;:&quot;Statistics is the study of collecting, analyzing and interpreting data. Mean, median and mode are common summaries.&quot;},{&quot;name&quot;:&quot;ancient Egypt&quot;,&quot;examples&quot;:[&quot;Tell me about ancient Egyptian civilization&quot;,&quot;Tell me about ancient Egypt&quot;,&quot;ancient Egypt&quot;],&quot;answer&quot;:&quot;Ancient Egyptian civilization developed along the Nile River. It is known for its writing, monumental architecture and long history of dynasties.&quot;},{&quot;name&quot;:&quot;Rome&quot;,&quot;examples&quot;:[&quot;Tell me about ancient Rome&quot;,&quot;Rome&quot;],&quot;answer&quot;:&quot;Ancient Rome grew from a city into a republic and then an empire. Its institutions, languages and architecture influenced later societies.&quot;},{&quot;name&quot;:&quot;Renaissance&quot;,&quot;examples&quot;:[&quot;What was the Renaissance?&quot;,&quot;Renaissance&quot;],&quot;answer&quot;:&quot;The Renaissance was a period of renewed interest in classical learning, art and scholarship that began in parts of Europe in the late medieval era.&quot;},{&quot;name&quot;:&quot;industrial revolution&quot;,&quot;examples&quot;:[&quot;What was the Industrial Revolution?&quot;,&quot;industrial revolution&quot;],&quot;answer&quot;:&quot;The Industrial Revolution involved major shifts toward mechanized production and factory work, beginning in Britain in the 18th century.&quot;},{&quot;name&quot;:&quot;world war two&quot;,&quot;examples&quot;:[&quot;What was World War Two?&quot;,&quot;world war two&quot;],&quot;answer&quot;:&quot;World War II was a global conflict fought from 1939 to 1945. It involved the Allies and Axis powers and caused immense loss of life.&quot;},{&quot;name&quot;:&quot;democracy&quot;,&quot;examples&quot;:[&quot;What is democracy?&quot;,&quot;democracy&quot;],&quot;answer&quot;:&quot;Democracy is a system of government in which people exercise political power directly or through elected representatives.&quot;},{&quot;name&quot;:&quot;geography&quot;,&quot;examples&quot;:[&quot;What is geography?&quot;,&quot;geography&quot;],&quot;answer&quot;:&quot;Geography studies places, environments and the relationships between people and their surroundings.&quot;},{&quot;name&quot;:&quot;continents&quot;,&quot;examples&quot;:[&quot;Name the continents&quot;,&quot;continents&quot;],&quot;answer&quot;:&quot;A common seven-continent list is Africa, Antarctica, Asia, Europe, North America, South America and Australia.&quot;},{&quot;name&quot;:&quot;France capital&quot;,&quot;examples&quot;:[&quot;What is the capital of France?&quot;,&quot;France capital&quot;],&quot;answer&quot;:&quot;The capital of France is Paris.&quot;},{&quot;name&quot;:&quot;Japan capital&quot;,&quot;examples&quot;:[&quot;What is the capital of Japan?&quot;,&quot;Japan capital&quot;],&quot;answer&quot;:&quot;The capital of Japan is Tokyo.&quot;},{&quot;name&quot;:&quot;United Kingdom capital&quot;,&quot;examples&quot;:[&quot;What is the capital of the UK?&quot;,&quot;United Kingdom capital&quot;],&quot;answer&quot;:&quot;The capital of the United Kingdom is London.&quot;},{&quot;name&quot;:&quot;Australia capital&quot;,&quot;examples&quot;:[&quot;What is the capital of Australia?&quot;,&quot;Australia capital&quot;],&quot;answer&quot;:&quot;The capital of Australia is Canberra.&quot;},{&quot;name&quot;:&quot;Canada capital&quot;,&quot;examples&quot;:[&quot;What is the capital of Canada?&quot;,&quot;Canada capital&quot;],&quot;answer&quot;:&quot;The capital of Canada is Ottawa.&quot;},{&quot;name&quot;:&quot;computer&quot;,&quot;examples&quot;:[&quot;What is a computer?&quot;,&quot;computer&quot;],&quot;answer&quot;:&quot;A computer is a device that processes information according to instructions. It uses hardware and software to perform tasks.&quot;},{&quot;name&quot;:&quot;algorithm&quot;,&quot;examples&quot;:[&quot;What is an algorithm?&quot;,&quot;algorithm&quot;],&quot;answer&quot;:&quot;An algorithm is a sequence of steps for solving a problem or performing a task.&quot;},{&quot;name&quot;:&quot;artificial intelligence&quot;,&quot;examples&quot;:[&quot;What is artificial intelligence?&quot;,&quot;artificial intelligence&quot;],&quot;answer&quot;:&quot;Artificial intelligence is a broad field concerned with systems that perform tasks such as recognizing patterns, reasoning or generating language.&quot;},{&quot;name&quot;:&quot;machine learning&quot;,&quot;examples&quot;:[&quot;What is machine learning?&quot;,&quot;machine learning&quot;],&quot;answer&quot;:&quot;Machine learning is a way of building systems that learn patterns from data to make predictions or decisions.&quot;},{&quot;name&quot;:&quot;HTML&quot;,&quot;examples&quot;:[&quot;What is HTML?&quot;,&quot;HTML&quot;],&quot;answer&quot;:&quot;HTML is a markup language used to describe the structure of web pages, including headings, paragraphs and links.&quot;},{&quot;name&quot;:&quot;CSS&quot;,&quot;examples&quot;:[&quot;What is CSS?&quot;,&quot;CSS&quot;],&quot;answer&quot;:&quot;CSS is a language used to control the presentation of web pages, including colors, layout and animation.&quot;},{&quot;name&quot;:&quot;JavaScript&quot;,&quot;examples&quot;:[&quot;What is JavaScript?&quot;,&quot;JavaScript&quot;],&quot;answer&quot;:&quot;JavaScript is a programming language commonly used to add interactive behavior to web pages.&quot;},{&quot;name&quot;:&quot;Python&quot;,&quot;examples&quot;:[&quot;What is Python?&quot;,&quot;Python&quot;],&quot;answer&quot;:&quot;Python is a general-purpose programming language used for automation, data analysis, web development and many other tasks.&quot;},{&quot;name&quot;:&quot;poetry&quot;,&quot;examples&quot;:[&quot;What is poetry?&quot;,&quot;poetry&quot;],&quot;answer&quot;:&quot;Poetry is a form of writing that often uses rhythm, imagery and careful word choices to express ideas or feelings.&quot;},{&quot;name&quot;:&quot;music&quot;,&quot;examples&quot;:[&quot;What is rhythm in music?&quot;,&quot;music&quot;],&quot;answer&quot;:&quot;Rhythm is the arrangement of sounds and silences in time. A steady beat can provide a pulse for a piece of music.&quot;},{&quot;name&quot;:&quot;reading&quot;,&quot;examples&quot;:[&quot;How can I improve reading comprehension?&quot;,&quot;reading&quot;],&quot;answer&quot;:&quot;Read in short sections, summarize each section in your own words and note questions as you go. Revisit passages that are unclear.&quot;},{&quot;name&quot;:&quot;study tips&quot;,&quot;examples&quot;:[&quot;Give me study tips&quot;,&quot;study tips&quot;],&quot;answer&quot;:&quot;Try spaced practice, self-testing and short focused study sessions. Review mistakes and return to difficult material later.&quot;},{&quot;name&quot;:&quot;creativity&quot;,&quot;examples&quot;:[&quot;How can I be more creative?&quot;,&quot;creativity&quot;],&quot;answer&quot;:&quot;Collect interesting examples, combine ideas from different areas and make several rough drafts before choosing one to refine.&quot;},{&quot;name&quot;:&quot;time management&quot;,&quot;examples&quot;:[&quot;How can I manage my time?&quot;,&quot;time management&quot;],&quot;answer&quot;:&quot;List your commitments, choose your most important tasks and reserve focused time for them. Leave room for breaks and unexpected work.&quot;}]);
+const gameLibrary = [{&quot;names&quot;:[&quot;Minecraft&quot;],&quot;answer&quot;:&quot;A block-based sandbox game by Mojang. Survival mode involves gathering resources and managing health, while Creative mode lets you build freely.&quot;},{&quot;names&quot;:[&quot;Fortnite&quot;],&quot;answer&quot;:&quot;An Epic Games title with Battle Royale and a wide range of creator-made experiences. Building is available in standard Battle Royale, while Zero Build removes it.&quot;},{&quot;names&quot;:[&quot;Roblox&quot;],&quot;answer&quot;:&quot;A platform for playing and creating experiences made by its community. Roblox Studio provides tools for building your own experiences.&quot;},{&quot;names&quot;:[&quot;Grand Theft Auto V&quot;,&quot;GTA 5&quot;,&quot;GTA V&quot;],&quot;answer&quot;:&quot;An open-world action adventure from Rockstar Games set in the fictional region of San Andreas. It includes a single-player story and GTA Online.&quot;},{&quot;names&quot;:[&quot;Red Dead Redemption 2&quot;,&quot;RDR2&quot;],&quot;answer&quot;:&quot;A story-driven open-world game by Rockstar Games set in the American frontier. It follows Arthur Morgan and the Van der Linde gang.&quot;},{&quot;names&quot;:[&quot;The Legend of Zelda Breath of the Wild&quot;,&quot;Zelda Breath of the Wild&quot;,&quot;BOTW&quot;],&quot;answer&quot;:&quot;A Nintendo adventure set in Hyrule. Link explores an open world, solves shrines and uses tools and environmental systems to overcome obstacles.&quot;},{&quot;names&quot;:[&quot;Tears of the Kingdom&quot;,&quot;TOTK&quot;],&quot;answer&quot;:&quot;A Zelda adventure in which Link explores Hyrule, the sky islands and the Depths. The Ultrahand ability lets players combine objects into constructions.&quot;},{&quot;names&quot;:[&quot;Super Mario Odyssey&quot;],&quot;answer&quot;:&quot;A 3D platform adventure in which Mario travels between kingdoms with Cappy, a companion who can capture certain creatures and objects.&quot;},{&quot;names&quot;:[&quot;Super Mario Bros&quot;],&quot;answer&quot;:&quot;A classic Nintendo platform game featuring Mario and Luigi. Players run and jump through levels in the Mushroom Kingdom.&quot;},{&quot;names&quot;:[&quot;Mario Kart&quot;],&quot;answer&quot;:&quot;A Nintendo racing series featuring colorful tracks, drift boosts and item boxes. Races often include shortcuts and multiplayer competition.&quot;},{&quot;names&quot;:[&quot;Pokemon&quot;,&quot;Pokémon&quot;],&quot;answer&quot;:&quot;A series about catching and training creatures called Pokémon. Many main games combine exploration, turn-based battles and team building.&quot;},{&quot;names&quot;:[&quot;Pokemon Scarlet&quot;,&quot;Pokémon Scarlet&quot;,&quot;Pokemon Violet&quot;,&quot;Pokémon Violet&quot;],&quot;answer&quot;:&quot;A pair of Pokémon role-playing games set in the Paldea region. Players explore an open world and pursue several story paths.&quot;},{&quot;names&quot;:[&quot;Animal Crossing&quot;,&quot;Animal Crossing New Horizons&quot;],&quot;answer&quot;:&quot;A life simulation series about living among animal neighbors. New Horizons centers on developing an island, decorating and collecting items.&quot;},{&quot;names&quot;:[&quot;Stardew Valley&quot;],&quot;answer&quot;:&quot;A farming role-playing game by ConcernedApe. Players grow crops, fish, explore mines and build relationships in a small town.&quot;},{&quot;names&quot;:[&quot;Terraria&quot;],&quot;answer&quot;:&quot;A 2D sandbox adventure by Re-Logic. Players explore generated worlds, collect materials, craft items and build settlements.&quot;},{&quot;names&quot;:[&quot;Among Us&quot;],&quot;answer&quot;:&quot;A multiplayer social deduction game by Innersloth. Crewmates complete tasks while impostors try to avoid detection.&quot;},{&quot;names&quot;:[&quot;Rocket League&quot;],&quot;answer&quot;:&quot;A sports game combining rocket-powered cars and soccer. Players use boosts and aerial control to move the ball toward the opposing goal.&quot;},{&quot;names&quot;:[&quot;Portal 2&quot;],&quot;answer&quot;:&quot;A puzzle game by Valve in which linked portals help players move through test chambers. It includes a single-player story and a cooperative campaign.&quot;},{&quot;names&quot;:[&quot;Portal&quot;],&quot;answer&quot;:&quot;A first-person puzzle game by Valve. Players solve test chambers using linked portals that connect surfaces.&quot;},{&quot;names&quot;:[&quot;Half Life&quot;,&quot;Half-Life&quot;],&quot;answer&quot;:&quot;A science-fiction action series by Valve following physicist Gordon Freeman through a world transformed by an interdimensional disaster.&quot;},{&quot;names&quot;:[&quot;Elden Ring&quot;],&quot;answer&quot;:&quot;An action role-playing game by FromSoftware set in the Lands Between. It emphasizes exploration, character builds and challenging encounters.&quot;},{&quot;names&quot;:[&quot;Dark Souls&quot;],&quot;answer&quot;:&quot;A series of action role-playing games known for challenging encounters, interconnected areas and atmospheric storytelling.&quot;},{&quot;names&quot;:[&quot;Baldurs Gate 3&quot;,&quot;Baldur’s Gate 3&quot;,&quot;Baldur s Gate 3&quot;],&quot;answer&quot;:&quot;A role-playing game by Larian Studios based on Dungeons &amp; Dragons. It features a party of companions, turn-based encounters and branching choices.&quot;},{&quot;names&quot;:[&quot;Hogwarts Legacy&quot;],&quot;answer&quot;:&quot;An action role-playing adventure set at Hogwarts in the 1800s. Players attend classes, explore the surrounding region and learn magic.&quot;},{&quot;names&quot;:[&quot;Hollow Knight&quot;],&quot;answer&quot;:&quot;A 2D action exploration game by Team Cherry set in the underground kingdom of Hallownest. It features interconnected areas and unlockable movement abilities.&quot;},{&quot;names&quot;:[&quot;Celeste&quot;],&quot;answer&quot;:&quot;A precision platform game about Madeline climbing a mountain. Its movement centers on jumping, climbing and an air dash.&quot;},{&quot;names&quot;:[&quot;Hades&quot;],&quot;answer&quot;:&quot;An action roguelike by Supergiant Games. Zagreus attempts to escape the Underworld, gaining different powers from Olympian gods during each run.&quot;},{&quot;names&quot;:[&quot;Slay the Spire&quot;],&quot;answer&quot;:&quot;A deck-building roguelike in which players assemble a card deck while climbing a branching tower.&quot;},{&quot;names&quot;:[&quot;Civilization&quot;],&quot;answer&quot;:&quot;A turn-based strategy series about developing a civilization over centuries through exploration, research, diplomacy and city building.&quot;},{&quot;names&quot;:[&quot;The Sims&quot;],&quot;answer&quot;:&quot;A life simulation series where players create characters, build homes and guide daily activities and relationships.&quot;},{&quot;names&quot;:[&quot;Cities Skylines&quot;,&quot;Cities: Skylines&quot;],&quot;answer&quot;:&quot;A city-building simulation series focused on roads, zoning, utilities, public services and managing an expanding population.&quot;},{&quot;names&quot;:[&quot;Overwatch&quot;],&quot;answer&quot;:&quot;A team-based competitive game featuring heroes with distinct roles and abilities. Team coordination and objective play are central.&quot;},{&quot;names&quot;:[&quot;Apex Legends&quot;],&quot;answer&quot;:&quot;A squad-based battle royale game with characters called Legends, each offering distinct abilities.&quot;},{&quot;names&quot;:[&quot;Genshin Impact&quot;],&quot;answer&quot;:&quot;An open-world action role-playing game set in Teyvat. Its combat combines elemental abilities and reactions.&quot;},{&quot;names&quot;:[&quot;Honkai Star Rail&quot;],&quot;answer&quot;:&quot;A role-playing game by HoYoverse featuring turn-based battles and a journey across worlds aboard the Astral Express.&quot;},{&quot;names&quot;:[&quot;Brawl Stars&quot;],&quot;answer&quot;:&quot;A multiplayer mobile game by Supercell featuring short matches and playable characters called Brawlers.&quot;},{&quot;names&quot;:[&quot;Clash of Clans&quot;],&quot;answer&quot;:&quot;A strategy game by Supercell in which players build villages, train troops and participate in clan activities.&quot;},{&quot;names&quot;:[&quot;Geometry Dash&quot;],&quot;answer&quot;:&quot;A rhythm-based platform game in which players navigate obstacle courses timed to music.&quot;},{&quot;names&quot;:[&quot;Five Nights at Freddy s&quot;,&quot;FNAF&quot;],&quot;answer&quot;:&quot;A horror game series centered on haunted animatronics and nighttime survival. The original game involves monitoring cameras and managing limited power.&quot;},{&quot;names&quot;:[&quot;Subnautica&quot;],&quot;answer&quot;:&quot;An underwater exploration and survival game set on an alien ocean planet. Players collect materials, craft equipment and explore underwater habitats.&quot;},{&quot;names&quot;:[&quot;Sonic the Hedgehog&quot;],&quot;answer&quot;:&quot;A Sega platform series known for its speedy blue hedgehog, colorful environments and fast-paced movement.&quot;},{&quot;names&quot;:[&quot;Splatoon&quot;],&quot;answer&quot;:&quot;A Nintendo team game where players use colorful ink to claim territory. Characters can swim through their team’s ink.&quot;},{&quot;names&quot;:[&quot;Metroid&quot;],&quot;answer&quot;:&quot;A Nintendo science-fiction action series starring Samus Aran. Exploration often reveals abilities that open previously inaccessible areas.&quot;},{&quot;names&quot;:[&quot;Super Smash Bros&quot;],&quot;answer&quot;:&quot;A platform fighting series featuring characters from Nintendo and other game franchises. Players aim to knock opponents off the stage.&quot;},{&quot;names&quot;:[&quot;Final Fantasy&quot;],&quot;answer&quot;:&quot;A long-running role-playing game series by Square Enix. Entries often feature separate worlds, characters and stories.&quot;},{&quot;names&quot;:[&quot;PlayStation&quot;],&quot;answer&quot;:&quot;A family of game consoles from Sony. PlayStation consoles support a library of games and online services.&quot;},{&quot;names&quot;:[&quot;Xbox&quot;],&quot;answer&quot;:&quot;A gaming brand from Microsoft covering consoles, PC games and related services.&quot;},{&quot;names&quot;:[&quot;Nintendo Switch&quot;],&quot;answer&quot;:&quot;A Nintendo console designed for handheld play and television play through a dock on supported models.&quot;},{&quot;names&quot;:[&quot;PC gaming&quot;],&quot;answer&quot;:&quot;Playing games on a personal computer offers a wide range of hardware choices and settings. Performance depends on the game and the computer’s components.&quot;},{&quot;names&quot;:[&quot;RPG&quot;,&quot;role playing game&quot;],&quot;answer&quot;:&quot;A role-playing game typically lets players develop characters through progression, choices and quests. Examples include Skyrim and Baldur’s Gate 3.&quot;},{&quot;names&quot;:[&quot;roguelike&quot;],&quot;answer&quot;:&quot;A roguelike typically features randomized runs and significant consequences for losing. Some related roguelites retain progress between runs.&quot;},{&quot;names&quot;:[&quot;platformer&quot;],&quot;answer&quot;:&quot;A platformer centers on navigating platforms and obstacles through movement such as jumping. Celeste and Super Mario are examples.&quot;},{&quot;names&quot;:[&quot;battle royale&quot;],&quot;answer&quot;:&quot;A battle royale game generally puts many players or teams into a match where the play area often shrinks over time. The last surviving player or team wins.&quot;},{&quot;names&quot;:[&quot;sandbox game&quot;],&quot;answer&quot;:&quot;A sandbox game gives players freedom to explore, build or experiment. Minecraft is a well-known example.&quot;},{&quot;names&quot;:[&quot;metroidvania&quot;],&quot;answer&quot;:&quot;A metroidvania is an exploration-focused game with interconnected areas that unlock as new abilities are gained. Hollow Knight is an example.&quot;},{&quot;names&quot;:[&quot;frame rate&quot;,&quot;FPS meaning&quot;],&quot;answer&quot;:&quot;Frame rate measures how many images a game displays each second. Higher frame rates can make motion appear smoother when the display supports them.&quot;},{&quot;names&quot;:[&quot;multiplayer&quot;],&quot;answer&quot;:&quot;Multiplayer games allow multiple people to play together or against each other. They may support local play, online play or both.&quot;}];
+function gameReply(prompt){
+ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const q=' '+normalize(prompt)+' ';let match=null,length=0;
+ for(const item of gameLibrary)for(const alias of item.names){const n=normalize(alias);if(n.length>length&amp;&amp;q.includes(' '+n+' ')){match=item;length=n.length}}
+ if(!match)return null;
+ if(q.includes(' minecraft ')&amp;&amp;q.includes(' survival ')&amp;&amp;q.includes(' creative '))return 'In Minecraft, Survival requires gathering resources and managing health and hunger. Creative provides unlimited building resources and flight.';
+ return match.answer;
+}
+const expandedKnowledge = [{&quot;name&quot;:&quot;Jupiter&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Jupiter&quot;,&quot;What is Jupiter?&quot;,&quot;Explain Jupiter&quot;],&quot;answer&quot;:&quot;Jupiter is the largest planet in our solar system. It is a gas giant with a huge storm called the Great Red Spot.&quot;},{&quot;name&quot;:&quot;Saturn&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Saturn&quot;,&quot;What is Saturn?&quot;,&quot;Explain Saturn&quot;],&quot;answer&quot;:&quot;Saturn is a gas giant known for its bright rings, which consist mainly of ice particles with some rocky material.&quot;},{&quot;name&quot;:&quot;Venus&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Venus&quot;,&quot;What is Venus?&quot;,&quot;Explain Venus&quot;],&quot;answer&quot;:&quot;Venus is the second planet from the Sun. Its thick carbon dioxide atmosphere creates an extremely hot surface.&quot;},{&quot;name&quot;:&quot;Mercury&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Mercury&quot;,&quot;What is Mercury?&quot;,&quot;Explain Mercury&quot;],&quot;answer&quot;:&quot;Mercury is the smallest planet in the solar system and the closest to the Sun. It has a heavily cratered surface.&quot;},{&quot;name&quot;:&quot;Neptune&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Neptune&quot;,&quot;What is Neptune?&quot;,&quot;Explain Neptune&quot;],&quot;answer&quot;:&quot;Neptune is the farthest major planet from the Sun. Its atmosphere contains methane and has powerful winds.&quot;},{&quot;name&quot;:&quot;Milky Way&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Milky Way&quot;,&quot;What is Milky Way?&quot;,&quot;Explain Milky Way&quot;],&quot;answer&quot;:&quot;The Milky Way is the galaxy containing our solar system. It is a barred spiral galaxy.&quot;},{&quot;name&quot;:&quot;Moon phases&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Moon phases&quot;,&quot;What is Moon phases?&quot;,&quot;Explain Moon phases&quot;],&quot;answer&quot;:&quot;Moon phases occur as we see different portions of the Moon’s sunlit half while it orbits Earth.&quot;},{&quot;name&quot;:&quot;Eclipse&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Eclipse&quot;,&quot;What is Eclipse?&quot;,&quot;Explain Eclipse&quot;],&quot;answer&quot;:&quot;A solar eclipse occurs when the Moon passes between Earth and the Sun. A lunar eclipse occurs when the Moon passes through Earth’s shadow.&quot;},{&quot;name&quot;:&quot;Galaxy&quot;,&quot;category&quot;:&quot;Space&quot;,&quot;examples&quot;:[&quot;Galaxy&quot;,&quot;What is Galaxy?&quot;,&quot;Explain Galaxy&quot;],&quot;answer&quot;:&quot;A galaxy is a large collection of stars, gas, dust and dark matter held together by gravity.&quot;},{&quot;name&quot;:&quot;Mitochondria&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Mitochondria&quot;,&quot;What is Mitochondria?&quot;,&quot;Explain Mitochondria&quot;],&quot;answer&quot;:&quot;Mitochondria are structures in many cells that help convert energy from nutrients into ATP.&quot;},{&quot;name&quot;:&quot;Chlorophyll&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Chlorophyll&quot;,&quot;What is Chlorophyll?&quot;,&quot;Explain Chlorophyll&quot;],&quot;answer&quot;:&quot;Chlorophyll is a pigment that absorbs light for photosynthesis and gives many plants their green color.&quot;},{&quot;name&quot;:&quot;Pollination&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Pollination&quot;,&quot;What is Pollination?&quot;,&quot;Explain Pollination&quot;],&quot;answer&quot;:&quot;Pollination transfers pollen to the reproductive structures of a plant, allowing fertilization in flowering plants.&quot;},{&quot;name&quot;:&quot;Food chain&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Food chain&quot;,&quot;What is Food chain?&quot;,&quot;Explain Food chain&quot;],&quot;answer&quot;:&quot;A food chain describes how energy moves from one organism to another through feeding.&quot;},{&quot;name&quot;:&quot;Biodiversity&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Biodiversity&quot;,&quot;What is Biodiversity?&quot;,&quot;Explain Biodiversity&quot;],&quot;answer&quot;:&quot;Biodiversity is the variety of life, including differences among genes, species and ecosystems.&quot;},{&quot;name&quot;:&quot;Fungi&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Fungi&quot;,&quot;What is Fungi?&quot;,&quot;Explain Fungi&quot;],&quot;answer&quot;:&quot;Fungi are organisms that absorb nutrients from their surroundings. Mushrooms, molds and yeasts are examples.&quot;},{&quot;name&quot;:&quot;Coral reef&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Coral reef&quot;,&quot;What is Coral reef?&quot;,&quot;Explain Coral reef&quot;],&quot;answer&quot;:&quot;Coral reefs are underwater ecosystems built largely by colonies of tiny animals called coral polyps.&quot;},{&quot;name&quot;:&quot;Habitats&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Habitats&quot;,&quot;What is Habitats?&quot;,&quot;Explain Habitats&quot;],&quot;answer&quot;:&quot;A habitat is the place and conditions in which an organism lives.&quot;},{&quot;name&quot;:&quot;Hibernation&quot;,&quot;category&quot;:&quot;Nature&quot;,&quot;examples&quot;:[&quot;Hibernation&quot;,&quot;What is Hibernation?&quot;,&quot;Explain Hibernation&quot;],&quot;answer&quot;:&quot;Hibernation is a seasonal state of reduced activity and metabolism that helps some animals conserve energy.&quot;},{&quot;name&quot;:&quot;Newton laws&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Newton laws&quot;,&quot;What is Newton laws?&quot;,&quot;Explain Newton laws&quot;],&quot;answer&quot;:&quot;Newton’s laws describe motion: objects resist changes in motion, force changes momentum, and interacting objects exert equal and opposite forces on each other.&quot;},{&quot;name&quot;:&quot;Density&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Density&quot;,&quot;What is Density?&quot;,&quot;Explain Density&quot;],&quot;answer&quot;:&quot;Density is mass divided by volume. An object generally floats in a fluid if its average density is lower than the fluid’s density.&quot;},{&quot;name&quot;:&quot;Friction&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Friction&quot;,&quot;What is Friction?&quot;,&quot;Explain Friction&quot;],&quot;answer&quot;:&quot;Friction is a force that resists relative motion between surfaces in contact.&quot;},{&quot;name&quot;:&quot;Temperature&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Temperature&quot;,&quot;What is Temperature?&quot;,&quot;Explain Temperature&quot;],&quot;answer&quot;:&quot;Temperature describes how hot or cold something is and relates to the average energy of its particles.&quot;},{&quot;name&quot;:&quot;Chemical reaction&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Chemical reaction&quot;,&quot;What is Chemical reaction?&quot;,&quot;Explain Chemical reaction&quot;],&quot;answer&quot;:&quot;A chemical reaction rearranges atoms into different substances by changing chemical bonds.&quot;},{&quot;name&quot;:&quot;Periodic table&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Periodic table&quot;,&quot;What is Periodic table?&quot;,&quot;Explain Periodic table&quot;],&quot;answer&quot;:&quot;The periodic table organizes chemical elements by atomic number and recurring properties.&quot;},{&quot;name&quot;:&quot;Carbon dioxide&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Carbon dioxide&quot;,&quot;What is Carbon dioxide?&quot;,&quot;Explain Carbon dioxide&quot;],&quot;answer&quot;:&quot;Carbon dioxide is a molecule containing one carbon atom and two oxygen atoms. Plants use it in photosynthesis.&quot;},{&quot;name&quot;:&quot;Oxygen&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Oxygen&quot;,&quot;What is Oxygen?&quot;,&quot;Explain Oxygen&quot;],&quot;answer&quot;:&quot;Oxygen is a chemical element with symbol O. Molecular oxygen in air is essential for the respiration of many organisms.&quot;},{&quot;name&quot;:&quot;States of matter&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;States of matter&quot;,&quot;What is States of matter?&quot;,&quot;Explain States of matter&quot;],&quot;answer&quot;:&quot;Common states of matter include solid, liquid, gas and plasma. Their properties depend on how particles interact and move.&quot;},{&quot;name&quot;:&quot;Magnetism&quot;,&quot;category&quot;:&quot;Physics and chemistry&quot;,&quot;examples&quot;:[&quot;Magnetism&quot;,&quot;What is Magnetism?&quot;,&quot;Explain Magnetism&quot;],&quot;answer&quot;:&quot;Magnetism is a physical interaction associated with moving electric charges and magnetic fields.&quot;},{&quot;name&quot;:&quot;Pythagorean theorem&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Pythagorean theorem&quot;,&quot;What is Pythagorean theorem?&quot;,&quot;Explain Pythagorean theorem&quot;],&quot;answer&quot;:&quot;For a right triangle, a² + b² = c², where c is the length of the hypotenuse.&quot;},{&quot;name&quot;:&quot;Derivative&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Derivative&quot;,&quot;What is Derivative?&quot;,&quot;Explain Derivative&quot;],&quot;answer&quot;:&quot;A derivative measures how quickly a function changes at a point. On a graph it describes the slope of the tangent line.&quot;},{&quot;name&quot;:&quot;Integral&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Integral&quot;,&quot;What is Integral?&quot;,&quot;Explain Integral&quot;],&quot;answer&quot;:&quot;An integral can represent accumulated change or the signed area between a curve and an axis.&quot;},{&quot;name&quot;:&quot;Prime number&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Prime number&quot;,&quot;What is Prime number?&quot;,&quot;Explain Prime number&quot;],&quot;answer&quot;:&quot;A prime number is an integer greater than 1 with exactly two positive divisors, 1 and itself.&quot;},{&quot;name&quot;:&quot;Percentage&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Percentage&quot;,&quot;What is Percentage?&quot;,&quot;Explain Percentage&quot;],&quot;answer&quot;:&quot;A percentage expresses a quantity as a number out of 100. For example, 25% equals one quarter.&quot;},{&quot;name&quot;:&quot;Mean median mode&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Mean median mode&quot;,&quot;What is Mean median mode?&quot;,&quot;Explain Mean median mode&quot;],&quot;answer&quot;:&quot;The mean is the sum divided by the count, the median is the middle value in sorted data, and the mode is the most frequent value.&quot;},{&quot;name&quot;:&quot;Quadratic equation&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Quadratic equation&quot;,&quot;What is Quadratic equation?&quot;,&quot;Explain Quadratic equation&quot;],&quot;answer&quot;:&quot;A quadratic equation has the form ax² + bx + c = 0 with a nonzero a. Its solutions can be found by factoring or using the quadratic formula.&quot;},{&quot;name&quot;:&quot;Ratio&quot;,&quot;category&quot;:&quot;Mathematics&quot;,&quot;examples&quot;:[&quot;Ratio&quot;,&quot;What is Ratio?&quot;,&quot;Explain Ratio&quot;],&quot;answer&quot;:&quot;A ratio compares quantities. A ratio of 2:3 means two parts of one quantity for every three parts of the other.&quot;},{&quot;name&quot;:&quot;Ancient Greece&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Ancient Greece&quot;,&quot;What is Ancient Greece?&quot;,&quot;Explain Ancient Greece&quot;],&quot;answer&quot;:&quot;Ancient Greece consisted of city-states including Athens and Sparta. Greek philosophy, art and political ideas influenced later societies.&quot;},{&quot;name&quot;:&quot;Ancient China&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Ancient China&quot;,&quot;What is Ancient China?&quot;,&quot;Explain Ancient China&quot;],&quot;answer&quot;:&quot;Early Chinese civilizations developed along major river systems. Successive dynasties shaped China’s history, culture and institutions.&quot;},{&quot;name&quot;:&quot;Silk Road&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Silk Road&quot;,&quot;What is Silk Road?&quot;,&quot;Explain Silk Road&quot;],&quot;answer&quot;:&quot;The Silk Road refers to networks of trade routes connecting parts of Asia, Europe and Africa, exchanging goods and ideas.&quot;},{&quot;name&quot;:&quot;Printing press&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Printing press&quot;,&quot;What is Printing press?&quot;,&quot;Explain Printing press&quot;],&quot;answer&quot;:&quot;Printing developed in East Asia before movable metal type became widespread in Europe through Gutenberg’s work in the 15th century.&quot;},{&quot;name&quot;:&quot;Space race&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Space race&quot;,&quot;What is Space race?&quot;,&quot;Explain Space race&quot;],&quot;answer&quot;:&quot;The Space Race was a competition during the Cold War between the United States and Soviet Union in space exploration.&quot;},{&quot;name&quot;:&quot;Ancient Maya&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Ancient Maya&quot;,&quot;What is Ancient Maya?&quot;,&quot;Explain Ancient Maya&quot;],&quot;answer&quot;:&quot;Maya civilization developed in parts of present-day Mexico and Central America, with notable achievements in writing, mathematics and astronomy.&quot;},{&quot;name&quot;:&quot;Archaeology&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Archaeology&quot;,&quot;What is Archaeology?&quot;,&quot;Explain Archaeology&quot;],&quot;answer&quot;:&quot;Archaeology studies past human societies through material remains such as buildings, tools and pottery.&quot;},{&quot;name&quot;:&quot;Mythology&quot;,&quot;category&quot;:&quot;History and culture&quot;,&quot;examples&quot;:[&quot;Mythology&quot;,&quot;What is Mythology?&quot;,&quot;Explain Mythology&quot;],&quot;answer&quot;:&quot;Mythology is a collection of traditional stories about gods, heroes or origins that helps express a culture’s beliefs and values.&quot;},{&quot;name&quot;:&quot;Amazon River&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Amazon River&quot;,&quot;What is Amazon River?&quot;,&quot;Explain Amazon River&quot;],&quot;answer&quot;:&quot;The Amazon River flows across northern South America and carries more water than any other river by discharge.&quot;},{&quot;name&quot;:&quot;Nile River&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Nile River&quot;,&quot;What is Nile River?&quot;,&quot;Explain Nile River&quot;],&quot;answer&quot;:&quot;The Nile flows through northeastern Africa and has been central to settlement and agriculture for thousands of years.&quot;},{&quot;name&quot;:&quot;Mount Everest&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Mount Everest&quot;,&quot;What is Mount Everest?&quot;,&quot;Explain Mount Everest&quot;],&quot;answer&quot;:&quot;Mount Everest lies in the Himalayas on the border of Nepal and China. It is the highest mountain above sea level.&quot;},{&quot;name&quot;:&quot;Sahara Desert&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Sahara Desert&quot;,&quot;What is Sahara Desert?&quot;,&quot;Explain Sahara Desert&quot;],&quot;answer&quot;:&quot;The Sahara is a vast hot desert in North Africa. It includes dunes, rocky plains and mountains.&quot;},{&quot;name&quot;:&quot;Plate tectonics&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Plate tectonics&quot;,&quot;What is Plate tectonics?&quot;,&quot;Explain Plate tectonics&quot;],&quot;answer&quot;:&quot;Earth’s outer shell is divided into moving plates. Their interactions create earthquakes, volcanoes and mountains.&quot;},{&quot;name&quot;:&quot;Latitude and longitude&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Latitude and longitude&quot;,&quot;What is Latitude and longitude?&quot;,&quot;Explain Latitude and longitude&quot;],&quot;answer&quot;:&quot;Latitude measures position north or south of the equator. Longitude measures position east or west of the prime meridian.&quot;},{&quot;name&quot;:&quot;Pacific Ocean&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Pacific Ocean&quot;,&quot;What is Pacific Ocean?&quot;,&quot;Explain Pacific Ocean&quot;],&quot;answer&quot;:&quot;The Pacific is the largest ocean on Earth, lying between Asia and Australia to the west and the Americas to the east.&quot;},{&quot;name&quot;:&quot;Volcano&quot;,&quot;category&quot;:&quot;Geography&quot;,&quot;examples&quot;:[&quot;Volcano&quot;,&quot;What is Volcano?&quot;,&quot;Explain Volcano&quot;],&quot;answer&quot;:&quot;A volcano is a place where molten rock, gases and other material can reach Earth’s surface from below.&quot;},{&quot;name&quot;:&quot;Neural network&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Neural network&quot;,&quot;What is Neural network?&quot;,&quot;Explain Neural network&quot;],&quot;answer&quot;:&quot;A neural network is a model made of connected processing units that adjusts numerical weights during training to learn patterns.&quot;},{&quot;name&quot;:&quot;Large language model&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Large language model&quot;,&quot;What is Large language model?&quot;,&quot;Explain Large language model&quot;],&quot;answer&quot;:&quot;A large language model learns patterns in text and generates sequences of tokens based on context. Its answers can contain mistakes.&quot;},{&quot;name&quot;:&quot;Computer memory&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Computer memory&quot;,&quot;What is Computer memory?&quot;,&quot;Explain Computer memory&quot;],&quot;answer&quot;:&quot;Computer memory holds information used by programs. RAM stores data temporarily while a computer is running.&quot;},{&quot;name&quot;:&quot;Database&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Database&quot;,&quot;What is Database?&quot;,&quot;Explain Database&quot;],&quot;answer&quot;:&quot;A database organizes information so it can be stored, searched and updated. A relational database often uses tables.&quot;},{&quot;name&quot;:&quot;Three dimensional graphics&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Three dimensional graphics&quot;,&quot;What is Three dimensional graphics?&quot;,&quot;Explain Three dimensional graphics&quot;],&quot;answer&quot;:&quot;3D graphics represent objects in three dimensions. A renderer converts geometry, materials and lighting into an image.&quot;},{&quot;name&quot;:&quot;Raster graphics&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Raster graphics&quot;,&quot;What is Raster graphics?&quot;,&quot;Explain Raster graphics&quot;],&quot;answer&quot;:&quot;A raster image is a grid of pixels. Photographs commonly use raster formats such as PNG or JPEG.&quot;},{&quot;name&quot;:&quot;Vector graphics&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Vector graphics&quot;,&quot;What is Vector graphics?&quot;,&quot;Explain Vector graphics&quot;],&quot;answer&quot;:&quot;Vector graphics describe shapes using paths and coordinates. They can be scaled without the pixelation typical of enlarging a raster image.&quot;},{&quot;name&quot;:&quot;Game engine&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Game engine&quot;,&quot;What is Game engine?&quot;,&quot;Explain Game engine&quot;],&quot;answer&quot;:&quot;A game engine provides tools for rendering, animation, physics, audio and game logic. Developers use it to build games.&quot;},{&quot;name&quot;:&quot;Virtual reality&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Virtual reality&quot;,&quot;What is Virtual reality?&quot;,&quot;Explain Virtual reality&quot;],&quot;answer&quot;:&quot;Virtual reality uses a headset or other equipment to immerse a user in a computer-generated environment.&quot;},{&quot;name&quot;:&quot;Augmented reality&quot;,&quot;category&quot;:&quot;Technology&quot;,&quot;examples&quot;:[&quot;Augmented reality&quot;,&quot;What is Augmented reality?&quot;,&quot;Explain Augmented reality&quot;],&quot;answer&quot;:&quot;Augmented reality overlays digital content on a view of the real world.&quot;},{&quot;name&quot;:&quot;Color theory&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Color theory&quot;,&quot;What is Color theory?&quot;,&quot;Explain Color theory&quot;],&quot;answer&quot;:&quot;Color theory describes how colors relate and combine. Complementary colors sit opposite each other on a traditional color wheel.&quot;},{&quot;name&quot;:&quot;Perspective drawing&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Perspective drawing&quot;,&quot;What is Perspective drawing?&quot;,&quot;Explain Perspective drawing&quot;],&quot;answer&quot;:&quot;Perspective drawing represents depth on a flat surface. In one-point perspective, parallel lines receding straight ahead converge toward one vanishing point.&quot;},{&quot;name&quot;:&quot;Harmony&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Harmony&quot;,&quot;What is Harmony?&quot;,&quot;Explain Harmony&quot;],&quot;answer&quot;:&quot;In music, harmony describes how notes sound together and how chords relate to one another.&quot;},{&quot;name&quot;:&quot;Melody&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Melody&quot;,&quot;What is Melody?&quot;,&quot;Explain Melody&quot;],&quot;answer&quot;:&quot;A melody is a sequence of notes heard as a recognizable musical line.&quot;},{&quot;name&quot;:&quot;Story structure&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Story structure&quot;,&quot;What is Story structure?&quot;,&quot;Explain Story structure&quot;],&quot;answer&quot;:&quot;A common story structure introduces a character and setting, develops a conflict and resolves or transforms that conflict.&quot;},{&quot;name&quot;:&quot;Metaphor&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Metaphor&quot;,&quot;What is Metaphor?&quot;,&quot;Explain Metaphor&quot;],&quot;answer&quot;:&quot;A metaphor describes one thing in terms of another to suggest a connection, such as calling time a river.&quot;},{&quot;name&quot;:&quot;Creative writing&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Creative writing&quot;,&quot;What is Creative writing?&quot;,&quot;Explain Creative writing&quot;],&quot;answer&quot;:&quot;To develop a story, choose a character with a goal, introduce an obstacle and decide how the character changes.&quot;},{&quot;name&quot;:&quot;Public speaking&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Public speaking&quot;,&quot;What is Public speaking?&quot;,&quot;Explain Public speaking&quot;],&quot;answer&quot;:&quot;Prepare a clear opening, organize your main points and practice aloud. Pause between ideas to give listeners time to follow.&quot;},{&quot;name&quot;:&quot;Project planning&quot;,&quot;category&quot;:&quot;Arts and everyday skills&quot;,&quot;examples&quot;:[&quot;Project planning&quot;,&quot;What is Project planning?&quot;,&quot;Explain Project planning&quot;],&quot;answer&quot;:&quot;Define the outcome, break the work into tasks and identify dependencies. Set milestones and review progress regularly.&quot;}];
+const tokenize=s=>(s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!['s','my','please','what','is','are','the','a','an','of','how','do','does','explain','tell','me','about','in','can','you','i','was','give'].includes(w));
+function codexReply(prompt){
+ const q=prompt.toLowerCase();
+ if(/\b(password|exploit|hack|malware|phish|vulnerab)/.test(q))return 'This local coding workspace supports basic general-purpose scripts.';
+ let code='',lang='javascript';
+ if(q.includes('python')){
+  lang='python';
+  if(/dice|random/.test(q))code='import random\n\ndef roll_dice():\n    return random.randint(1, 6)\n\nprint(roll_dice())';
+  else if(/factorial/.test(q))code='def factorial(n):\n    if n < 0:\n        raise ValueError(&quot;n must be nonnegative&quot;)\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\nprint(factorial(5))';
+  else if(/timer|countdown/.test(q))code='import time\n\nfor seconds in range(10, 0, -1):\n    print(seconds)\n    time.sleep(1)\nprint(&quot;Done!&quot;)';
+  else if(/\b(to-?do|tasks?|list)\b/.test(q))code='tasks = []\n\nwhile True:\n    task = input(&quot;Add task (or quit): &quot;).strip()\n    if task.lower() == &quot;quit&quot;:\n        break\n    if task:\n        tasks.append(task)\n\nfor index, task in enumerate(tasks, 1):\n    print(f&quot;{index}. {task}&quot;)';
+  else if(/\b(calculator|add|adding|sum)\b/.test(q))code='def add(a, b):\n    return a + b\n\nfirst = float(input(&quot;First number: &quot;))\nsecond = float(input(&quot;Second number: &quot;))\nprint(add(first, second))';
+  else if(/\b(hello|greet\w*|starter|script)\b/.test(q))code='def greet(name):\n    return f&quot;Hello, {name}!&quot;\n\nif __name__ == &quot;__main__&quot;:\n    print(greet(input(&quot;Your name: &quot;)))';
+  else return 'I don’t have a Python template for that. Try a countdown timer, dice roller, todo list, calculator or factorial, or connect a model in Model settings.';
+ }else if(/html|website|web page|button/.test(q)){
+  lang='html';code='<!DOCTYPE html>\n<html lang=&quot;en&quot;>\n<head><meta charset=&quot;utf-8&quot;><title>Skeo page</title></head>\n<body>\n  <h1>My page</h1>\n  <button id=&quot;btn&quot;>Click me</button>\n  <p id=&quot;message&quot;></p>\n  <script>\n    document.getElementById(&quot;btn&quot;).onclick = () => {\n      document.getElementById(&quot;message&quot;).textContent = &quot;Hello!&quot;;\n    };\n  <\/script>\n</body>\n</html>';
+ }else if(/timer|countdown/.test(q))code='let seconds = 10;\nconst timer = setInterval(() => {\n  console.log(seconds--);\n  if (seconds <= 0) {\n    clearInterval(timer);\n    console.log(&quot;Done!&quot;);\n  }\n}, 1000);';
+ else if(/random|dice/.test(q))code='function rollDice() {\n  return Math.floor(Math.random() * 6) + 1;\n}\nconsole.log(rollDice());';
+ else if(/\b(calculator|add|adding|sum)\b/.test(q))code='function add(a, b) {\n  return a + b;\n}\nconsole.log(add(3, 5));';
+ else if(/\b(to-?do|tasks?|list)\b/.test(q))code='const tasks = [];\nfunction addTask(task) {\n  tasks.push(task);\n}\naddTask(&quot;Plan my project&quot;);\nconsole.log(tasks);';
+ else return 'Skeo Code can provide local starter scripts. Try “Python countdown timer”, “JavaScript dice roller”, “HTML button page” or “Python todo list”. Connect a model in Model settings for open-ended coding help.';
+ return 'Starter script ('+lang+')\n\n```'+lang+'\n'+code+'\n```\nReview and test the script in your own environment.';
+}
+function localReply(prompt){
+ const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim(),asked=norm(prompt);
+ const mine=read('skeo-taught',[]).slice().reverse().find(t=>t.examples.some(e=>norm(e)===asked));if(mine)return mine.answer;
+ const arithmetic=prompt.trim().replace(/^(what\s+is|what['’]s|calculate|solve)\s+/i,'').replace(/[?=]+$/,'').replace(/[×x]/g,'*').replace(/÷/g,'/').trim().match(/^(-?\d+(?:\.\d+)?)\s*([+*/-])\s*(-?\d+(?:\.\d+)?)$/);
+ if(arithmetic){const a=Number(arithmetic[1]),b=Number(arithmetic[3]),op=arithmetic[2];if(op==='/'&amp;&amp;b===0)return 'Division by zero is undefined.';return String(Number((op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b).toPrecision(12)))}
+ const taught=read('skeo-taught',[]);
+ const classes=[...taught,...expandedKnowledge,...skeoTraining];
+ const query=new Set(tokenize(prompt));let best=null,score=0;
+ for(const c of classes)for(const ex of c.examples){const words=new Set(tokenize(ex));let overlap=0;for(const w of query)if(words.has(w))overlap++;const similarity=overlap/Math.sqrt(Math.max(1,query.size*words.size));if(similarity>score){score=similarity;best=c}}
+ if(best&amp;&amp;score>=0.72)return best.answer;
+ const g=gameReply(prompt);if(g&amp;&amp;!(/civili[sz]ation|portal/i.test(prompt)&amp;&amp;!/\bgame|portal 2/i.test(prompt)&amp;&amp;query.size>1))return g;
+ return 'I don’t have a reliable answer for that yet. Skeo 1.1 currently recognizes a small set of topics. Try asking about gravity, photosynthesis, writing or planning, or teach me an answer in Model settings.';
+}
+
+async function wikiLookup(question){
+ const topic=question.trim().replace(/^(what is|what are|who is|who was|tell me about|explain|define)\s+/i,'').replace(/[?!.]+$/,'');
+ const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:topic,gsrnamespace:'0',gsrlimit:'1',prop:'extracts',exintro:'1',explaintext:'1',exsentences:'3',format:'json',formatversion:'2',origin:'*'});
+ const res=await fetch('https://en.wikipedia.org/w/api.php?'+params,{credentials:'omit'});
+ if(!res.ok)throw Error('Wikipedia unavailable');
+ const data=await res.json(),page=data.query?.pages?.[0];
+ if(!page?.extract)return null;
+ return {content:page.extract,source:'https://en.wikipedia.org/wiki/'+encodeURIComponent(page.title.replace(/ /g,'_'))};
+}
+function demo(text){const t=text.toLowerCase();if(t.includes('brainstorm')||t.includes('ideas'))return 'Demo response — creative project ideas\n\n1. A photo journal documenting your neighborhood.\n2. A small interactive story with branching choices.\n3. A weekly newsletter on a hobby you love.\n\nTell me your audience and interests to guide your next step.';if(t.includes('email')||t.includes('write'))return 'Demo response — email starter\n\nSubject: Following up\n\nHello [Name],\n\nI hope you’re well. I’m following up on our recent conversation about [topic]. Please let me know if you have any updates or questions.\n\nBest regards,\n[Your name]';if(t.includes('plan')||t.includes('week'))return 'Demo response — weekly plan\n\nMonday: Choose three priorities.\nTuesday–Thursday: Focus on one priority each day.\nFriday: Review progress and finish loose ends.\nWeekend: Rest and prepare for next week.';return 'Skeo 1.1 local is active. Your message has been saved. To get an AI-generated answer, open Model settings and connect an AI API. You can try the suggested prompts for sample responses.'}
+async function send(known){const input=$('input'),text=input.value.trim();if(!text||busy)return;if(!current()){active=newId();chats.unshift({id:active,title:text.slice(0,42),workspace,messages:[]})}const c=current(),ws=workspace;c.messages.push({role:'user',content:text});input.value='';grow();busy=true;sending(true);save();render();
+const answer=m=>c.messages.push({role:'assistant',workspace:ws,...m});
+try{
+ if(mode!=='api'||!config.endpoint){
+  await new Promise(r=>setTimeout(r,280));
+  let reply=ws==='codex'?codexReply(text):(typeof known==='string'?known:localReply(text));
+  if(reply.startsWith('I don’t have a reliable answer')&amp;&amp;read('skeo-wiki',false)){try{const found=await wikiLookup(text);if(found){answer(found);return}}catch{reply='Wikipedia lookup is unavailable right now. Please try again later.'}}
+  answer({content:reply});
+ }else{
+  controller=new AbortController();
+  const headers={'Content-Type':'application/json'};if(apiKey)headers.Authorization='Bearer '+apiKey;
+  const history=c.messages.filter(m=>!m.error).map(({role,content})=>({role,content}));
+  const res=await fetch(config.endpoint.replace(/\/+$/,'').replace(/\/chat\/completions$/,'')+'/chat/completions',{method:'POST',headers,signal:controller.signal,body:JSON.stringify({model:config.model,messages:[{role:'system',content:ws==='codex'?'You are Skeo Code, a helpful coding assistant. Provide clear general-purpose scripts.':'You are Skeo AI, a helpful assistant.'},...history]})});
+  if(!res.ok)throw Error('API returned '+res.status);
+  const data=await res.json(),reply=data.choices?.[0]?.message?.content;
+  if(typeof reply!=='string')throw Error('Unexpected API response');
+  answer({content:reply});
+ }
+}catch(e){answer({error:true,content:e.name==='AbortError'?'Reply stopped.':'Connection failed: '+e.message+'. Check your API settings and browser access.'})}
+finally{controller=null;busy=false;sending(false);save();render();if(matchMedia('(pointer:fine)').matches)input.focus()}}
+function sending(on){const b=$('send');b.textContent=on?'■':'↑';b.setAttribute('aria-label',on?'Stop reply':'Send message');b.disabled=on?mode!=='api':!$('input').value.trim()}
+function grow(){const i=$('input');i.style.height='auto';if(i.value)i.style.height=Math.min(i.scrollHeight,180)+'px';if(!busy)$('send').disabled=!i.value.trim()}
+$('input').addEventListener('input',grow);
+$('send').addEventListener('click',e=>{if(busy){e.preventDefault();controller?.abort()}});
+$('form').onsubmit=e=>{e.preventDefault();send()};$('input').onkeydown=e=>{if(e.key==='Enter'&amp;&amp;!e.shiftKey&amp;&amp;!e.isComposing){e.preventDefault();send()}};
+document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{$('input').value=b.dataset.prompt;grow();$('input').focus()});
+$('newChat').onclick=newChat;
+function settings(){if(busy)return;showSettingsTab(false);$('wikiEnabled').checked=read('skeo-wiki',false);$('endpoint').value=config.endpoint;$('model').value=config.model;$('key').value=apiKey;$('settings').showModal()}
+$('settingsBtn').onclick=settings;$('modelBtn').onclick=settings;$('cancel').onclick=()=>$('settings').close();
+$('settingsForm').onsubmit=e=>{e.preventDefault();const endpoint=$('endpoint').value.trim(),model=$('model').value.trim();if(endpoint){try{const u=new URL(endpoint);if(!['http:','https:'].includes(u.protocol))throw Error()}catch{ $('endpoint').setCustomValidity('Enter a valid HTTP or HTTPS URL.');$('endpoint').reportValidity();return }if(!model){$('model').setCustomValidity('Enter a model ID.');$('model').reportValidity();return}}write('skeo-wiki',$('wikiEnabled').checked);config={endpoint,model};mode=endpoint?'api':'local';apiKey=$('key').value;save();status();$('settings').close()};['endpoint','model'].forEach(id=>$(id).oninput=()=>$(id).setCustomValidity(''));
+$('clearBtn').onclick=()=>{if(!busy&amp;&amp;confirm('Delete all saved conversations on this device?')){chats=[];active=null;save();render();closeSide()}};
+['teachQ','teachA'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('teachBtn').click()}}));
+$('teachBtn').onclick=()=>{const q=$('teachQ').value.trim(),a=$('teachA').value.trim();if(!q||!a){$('teachStatus').textContent='Enter a question and answer.';return}try{const examples=read('skeo-taught',[]);examples.push({name:'custom',examples:[q],answer:a});localStorage.setItem('skeo-taught',JSON.stringify(examples));$('teachQ').value='';$('teachA').value='';$('teachStatus').textContent='Example saved on this device.'}catch{$('teachStatus').textContent='Could not save this example.'}};
+
+function openStudio(){ $('studio').showModal();$('artPrompt').focus() }
+$('studioBtn').onclick=openStudio;$('studioSide').onclick=()=>{closeSide();openStudio()};$('studioClose').onclick=()=>$('studio').close();
+let artSeed=0;
+function drawArt(prompt,style,seed){
+ const canvas=$('artCanvas'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+ let state=seed>>>0;for(const ch of prompt)state=(Math.imul(state,31)+ch.charCodeAt(0))>>>0;
+ function rand(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
+ const t=prompt.toLowerCase(),has=w=>new RegExp('\\b('+w+')(s|es)?\\b').test(t),city=has('city|cities|building|urban|skyline|town|downtown'),ocean=has('ocean|sea|seaside|beach|water|waterfall|lake|wave'),forest=has('forest|tree|woods|jungle'),space=has('space|planet|galaxy|galaxies|cosmic|nebula')||(has('star|moon')&amp;&amp;!city&amp;&amp;!ocean&amp;&amp;!forest),abstract=has('abstract|pattern|geometric|texture');
+ let palette=style==='pastel'?['#7776b9','#efb4ce','#ffe1b5','#7465a7','#4e577f']:style==='vivid'?['#25106a','#db32a8','#ffb23c','#6637b7','#133782']:style==='mono'?['#202633','#657084','#d6dce8','#454e62','#161c28']:['#171346','#8655b1','#ffb58f','#50467f','#182840'];
+ if(/\b(green|emerald)\b/.test(t)&amp;&amp;style!=='mono'){palette[3]='#287d69';palette[4]='#123c39'}
+ if(/\b(blue|icy|ice)\b/.test(t)&amp;&amp;style!=='mono'){palette[0]='#12346a';palette[1]='#508ecb';palette[2]='#bceeff'}
+ if(/\b(red|crimson)\b/.test(t)&amp;&amp;style!=='mono'){palette[1]='#ba405e';palette[2]='#ff9d75'}
+ if(/\b(purple|violet)\b/.test(t)&amp;&amp;style!=='mono'){palette[0]='#1d0f4d';palette[1]='#7a3fd0';palette[2]='#e2b8ff'}
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,palette[0]);grad.addColorStop(.55,palette[1]);grad.addColorStop(.8,palette[2]);grad.addColorStop(1,palette[3]);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+ if(abstract){for(let i=0;i<130;i++){const x=rand()*W,y=rand()*H,r=12+rand()*100;ctx.globalAlpha=.25+rand()*.6;if(rand()<.5)circle(x,y,r,palette[Math.floor(rand()*5)]);else poly([[x,y-r],[x+r,y+r],[x-r,y+r]],palette[Math.floor(rand()*5)])}ctx.globalAlpha=1;return}
+ const sunX=W*(.25+rand()*.5),sunY=H*(.23+rand()*.15),radius=space?85+rand()*45:52+rand()*35;
+ const glow=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,radius*2.5);glow.addColorStop(0,palette[2]);glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ circle(sunX,sunY,radius,palette[2]);
+ if(space){ctx.save();ctx.translate(sunX,sunY);ctx.rotate(-.24);ctx.strokeStyle=palette[2];ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(0,0,radius*1.65,radius*.28,0,0,Math.PI);ctx.stroke();ctx.restore()}
+ for(let i=0;i<(space?320:100);i++){const x=rand()*W,y=rand()*H*.58;if(Math.hypot(x-sunX,y-sunY)>radius*1.1)circle(x,y,.5+rand()*1.8,'#ffffffaa')}
+ if(space){for(let i=0;i<4;i++)circle(rand()*W,H*(.15+rand()*.6),4+rand()*15,palette[2]);return}
+ if(city){
+  for(let layer=0;layer<3;layer++){let x=-10;const base=H*(.68+layer*.15);while(x<W){const w=25+rand()*65,ht=35+rand()*(105+layer*35),y=base-ht;ctx.fillStyle=[palette[3],'#292447',palette[4]][layer];ctx.fillRect(x,y,w,base-y);for(let xx=x+7;xx<x+w-5;xx+=11)for(let yy=y+9;yy<base-7;yy+=15)if(rand()>.43){ctx.fillStyle=rand()>.3?palette[2]:'#b6aaff';ctx.globalAlpha=.45+rand()*.5;ctx.fillRect(xx,yy,4,6)}ctx.globalAlpha=1;x+=w+3}}
+ }else{
+  for(let layer=0;layer<4;layer++){let pts=[[0,H]];for(let x=0;x<=W+20;x+=20){const y=H*(.51+layer*.115)+Math.sin(x/(70+layer*18)+layer)*H*.055+(rand()-.5)*H*(.07+layer*.015);pts.push([x,y])}pts.push([W,H]);poly(pts,[palette[1],palette[3],'#383451',palette[4]][layer])}
+  if(ocean){ctx.fillStyle=palette[3];ctx.fillRect(0,H*.73,W,H*.27);for(let i=0;i<260;i++){const x=rand()*W,y=H*(.74+rand()*.26);ctx.strokeStyle=rand()>.5?palette[2]:palette[4];ctx.globalAlpha=.2+rand()*.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+5+rand()*55,y);ctx.stroke()}ctx.globalAlpha=1}
+  if(forest||!ocean){for(let i=0;i<(forest?145:40);i++){const x=rand()*W,y=H*(.83+rand()*.19),r=12+rand()*(forest?75:35);poly([[x,y-r],[x-r*.32,y],[x+r*.32,y]],palette[4])}}
+ }
+}
+$('generateArt').onclick=()=>{const prompt=$('artPrompt').value.trim();if(!prompt){$('artStatus').textContent='Enter an image description first.';return}drawArt(prompt,$('artStyle').value,++artSeed*7919);$('artCanvas').hidden=false;$('downloadArt').disabled=false;$('artStatus').textContent='Illustration generated. Generate again for a new variation.'};
+$('downloadArt').onclick=()=>{$('artCanvas').toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Skeo-art.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png')};
+
+function showSettingsTab(credits){$('creditsPanel').hidden=!credits;$('settingsForm').hidden=credits;$('settingsTab').classList.toggle('tab-active',!credits);$('creditsTab').classList.toggle('tab-active',credits);$('settingsTab').setAttribute('aria-pressed',String(!credits));$('creditsTab').setAttribute('aria-pressed',String(credits))}
+$('settingsTab').onclick=()=>showSettingsTab(false);$('creditsTab').onclick=()=>showSettingsTab(true);$('creditsClose').onclick=()=>$('settings').close();
+function closeNav(){$('navMenu').classList.add('hidden');$('navTrigger').setAttribute('aria-expanded','false')}
+$('navTrigger').onclick=()=>{const open=$('navMenu').classList.toggle('hidden')===false;$('navTrigger').setAttribute('aria-expanded',String(open))};
+$('navNew').onclick=()=>{closeNav();newChat()};
+$('navStudio').onclick=()=>{closeNav();openStudio()};
+$('navSettings').onclick=()=>{closeNav();settings()};
+$('navCredits').onclick=()=>{closeNav();settings();if($('settings').open)showSettingsTab(true)};
+$('navHistory').onclick=()=>{closeNav();$('side').classList.remove('closed')};
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-wrap'))closeNav()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
+$('sideClose').onclick=closeSide;$('shade').onclick=closeSide;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
+function setWorkspace(next){if(busy)return;workspace=next;save();newChat();updateWorkspace()}
+function updateWorkspace(){
+ const codex=workspace==='codex';
+ $('workspaceLabel').textContent=codex?'Skeo Code':'Skeo AI';$('switchAI').classList.toggle('selected',!codex);$('switchCode').classList.toggle('selected',codex);
+ $('welcomeTitle').textContent=codex?'Skeo Code':'Meet Skeo AI';
+ $('welcomeSub').textContent=codex?'Your coding workspace. Start with a script idea.':'Your personal AI workspace. What shall we work on today?';
+ $('navCodex').classList.toggle('selected',codex);$('navAI').classList.toggle('selected',!codex);
+ $('input').placeholder=codex?'Ask Skeo Code to script something…':'Message Skeo AI…';
+ const prompts=codex?['Python countdown timer','JavaScript dice roller','HTML button page','Python todo list']:['Help me brainstorm ideas for a creative project.','Help me write a professional email.','Explain a complex topic to me in simple terms.','Help me plan a productive week.'];
+ const titles=codex?['Python timer','Dice roller','HTML page','Task list']:['Brainstorm','Write something','Learn a topic','Make a plan'];
+ document.querySelectorAll('.card').forEach((b,i)=>{b.dataset.prompt=prompts[i];b.querySelector('strong').textContent=titles[i];b.querySelector('small').textContent=codex?'Start with a script template':['Explore fresh ideas and possibilities','Draft and refine your writing','Break down complex concepts','Organize tasks and next steps'][i]});
+}
+$('navCodex').onclick=()=>{closeNav();setWorkspace('codex')};$('navAI').onclick=()=>{closeNav();setWorkspace('ai')};
+function closeWorkspaceMenu(){$('workspaceMenu').classList.add('hidden');$('workspaceBtn').setAttribute('aria-expanded','false')}
+$('workspaceBtn').onclick=()=>{const open=$('workspaceMenu').classList.toggle('hidden')===false;$('workspaceBtn').setAttribute('aria-expanded',String(open))};
+$('switchAI').onclick=()=>{closeWorkspaceMenu();setWorkspace('ai')};$('switchCode').onclick=()=>{closeWorkspaceMenu();setWorkspace('codex')};
+document.addEventListener('click',e=>{if(!e.target.closest('.workspace-picker'))closeWorkspaceMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWorkspaceMenu()});
+const libraryItems=[...expandedKnowledge,...skeoTraining.filter(x=>!['greeting','identity','capabilities','thanks','brainstorm','writing','planning','learning'].includes(x.name)).map(x=>({name:x.name,category:'General',answer:x.answer})),...gameLibrary.map(x=>({name:x.names[0],category:'Video games',answer:x.answer}))];
+let libraryCategory='All';
+function drawLibrary(){
+ const categories=['All',...new Set(libraryItems.map(x=>x.category))],q=$('librarySearch').value.trim().toLowerCase();
+ $('libraryFilters').replaceChildren();for(const cat of categories){const b=document.createElement('button');b.textContent=cat;b.className=cat===libraryCategory?'selected':'';b.onclick=()=>{libraryCategory=cat;drawLibrary()};$('libraryFilters').append(b)}
+ const list=libraryItems.filter(x=>(libraryCategory==='All'||x.category===libraryCategory)&amp;&amp;[x.name,x.answer].join(' ').toLowerCase().includes(q));
+ $('libraryResults').replaceChildren();for(const item of list){const b=document.createElement('button'),name=document.createElement('span'),cat=document.createElement('small');name.textContent=item.name;cat.textContent=item.category;b.append(name,cat);b.onclick=()=>{$('library').close();if(!busy){newChat();$('input').value='Explain '+item.name;send(item.answer)}};$('libraryResults').append(b)}
+ $('libraryCount').textContent=list.length+' topics found';
+}
+$('libraryOpen').onclick=()=>{libraryCategory='All';$('librarySearch').value='';drawLibrary();$('library').showModal()};
+$('libraryClose').onclick=()=>$('library').close();$('librarySearch').oninput=drawLibrary;
+updateWorkspace();status();render();
+</script></body></html>
+" title="Skeo AI app" allow="clipboard-write"></iframe>
+    </div>
+    <div class="openrow">
+      <a class="btn btn-primary btn-sm" href="#app">Open full screen</a>
+      <span>Your chats stay the same in both views.</span>
+    </div>
+  </section>
+
+  <section class="band" id="credits">
+    <div class="credit">
+      <div>
+        <h2>Created by SkeoYT_2</h2>
+        <p>Follow along for updates and new Skeo releases.</p>
+      </div>
+      <div class="row">
+        <a class="btn btn-primary btn-sm" href="https://www.youtube.com/@SkeoYT_2" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+        <a class="btn btn-ghost btn-sm" href="https://www.tiktok.com/@therealskeo" target="_blank" rel="noopener noreferrer">TikTok @therealskeo ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Skeo AI</span>
+    <span><a href="#features">Features</a> · <a href="#workspaces">Workspaces</a> · <a href="#studio">Image Studio</a> · <a href="#app">Open app</a></span>
+  </footer>
+</div>
+
+
+<script>
+(()=>{
+const frame=document.getElementById('frame');
+function route(){const full=location.hash==='#app';frame.classList.toggle('full',full);document.body.classList.toggle('locked',full);
+ document.querySelectorAll('.wrap > :not(#try), #try > :not(.frame)').forEach(el=>el.inert=full);document.querySelector('.bar').inert=full;
+ if(full){const f=frame.querySelector('iframe');f.loading='eager';f.focus()}}
+function leave(){history.replaceState(null,'',location.pathname+location.search);route();document.getElementById('try').scrollIntoView({behavior:'instant'})}
+addEventListener('hashchange',route);
+document.getElementById('exitFull').onclick=leave;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&frame.classList.contains('full'))leave()});
+route();
+function drawArt(canvas,prompt,style,seed){
+ const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+ let state=seed>>>0;for(const ch of prompt)state=(Math.imul(state,31)+ch.charCodeAt(0))>>>0;
+ function rand(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
+ const t=prompt.toLowerCase(),has=w=>new RegExp('\\b('+w+')(s|es)?\\b').test(t),city=has('city|cities|building|urban|skyline|town|downtown'),ocean=has('ocean|sea|seaside|beach|water|waterfall|lake|wave'),forest=has('forest|tree|woods|jungle'),space=has('space|planet|galaxy|galaxies|cosmic|nebula')||(has('star|moon')&&!city&&!ocean&&!forest),abstract=has('abstract|pattern|geometric|texture');
+ let palette=style==='pastel'?['#7776b9','#efb4ce','#ffe1b5','#7465a7','#4e577f']:style==='vivid'?['#25106a','#db32a8','#ffb23c','#6637b7','#133782']:style==='mono'?['#202633','#657084','#d6dce8','#454e62','#161c28']:['#171346','#8655b1','#ffb58f','#50467f','#182840'];
+ if(/\b(green|emerald)\b/.test(t)&&style!=='mono'){palette[3]='#287d69';palette[4]='#123c39'}
+ if(/\b(blue|icy|ice)\b/.test(t)&&style!=='mono'){palette[0]='#12346a';palette[1]='#508ecb';palette[2]='#bceeff'}
+ if(/\b(red|crimson)\b/.test(t)&&style!=='mono'){palette[1]='#ba405e';palette[2]='#ff9d75'}
+ if(/\b(purple|violet)\b/.test(t)&&style!=='mono'){palette[0]='#1d0f4d';palette[1]='#7a3fd0';palette[2]='#e2b8ff'}
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,palette[0]);grad.addColorStop(.55,palette[1]);grad.addColorStop(.8,palette[2]);grad.addColorStop(1,palette[3]);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+ if(abstract){for(let i=0;i<130;i++){const x=rand()*W,y=rand()*H,r=12+rand()*100;ctx.globalAlpha=.25+rand()*.6;if(rand()<.5)circle(x,y,r,palette[Math.floor(rand()*5)]);else poly([[x,y-r],[x+r,y+r],[x-r,y+r]],palette[Math.floor(rand()*5)])}ctx.globalAlpha=1;return}
+ const sunX=W*(.25+rand()*.5),sunY=H*(.23+rand()*.15),radius=space?85+rand()*45:52+rand()*35;
+ const glow=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,radius*2.5);glow.addColorStop(0,palette[2]);glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ circle(sunX,sunY,radius,palette[2]);
+ if(space){ctx.save();ctx.translate(sunX,sunY);ctx.rotate(-.24);ctx.strokeStyle=palette[2];ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(0,0,radius*1.65,radius*.28,0,0,Math.PI);ctx.stroke();ctx.restore()}
+ for(let i=0;i<(space?320:100);i++){const x=rand()*W,y=rand()*H*.58;if(Math.hypot(x-sunX,y-sunY)>radius*1.1)circle(x,y,.5+rand()*1.8,'#ffffffaa')}
+ if(space){for(let i=0;i<4;i++)circle(rand()*W,H*(.15+rand()*.6),4+rand()*15,palette[2]);return}
+ if(city){
+  for(let layer=0;layer<3;layer++){let x=-10;const base=H*(.68+layer*.15);while(x<W){const w=25+rand()*65,ht=35+rand()*(105+layer*35),y=base-ht;ctx.fillStyle=[palette[3],'#292447',palette[4]][layer];ctx.fillRect(x,y,w,base-y);for(let xx=x+7;xx<x+w-5;xx+=11)for(let yy=y+9;yy<base-7;yy+=15)if(rand()>.43){ctx.fillStyle=rand()>.3?palette[2]:'#b6aaff';ctx.globalAlpha=.45+rand()*.5;ctx.fillRect(xx,yy,4,6)}ctx.globalAlpha=1;x+=w+3}}
+ }else{
+  for(let layer=0;layer<4;layer++){let pts=[[0,H]];for(let x=0;x<=W+20;x+=20){const y=H*(.51+layer*.115)+Math.sin(x/(70+layer*18)+layer)*H*.055+(rand()-.5)*H*(.07+layer*.015);pts.push([x,y])}pts.push([W,H]);poly(pts,[palette[1],palette[3],'#383451',palette[4]][layer])}
+  if(ocean){ctx.fillStyle=palette[3];ctx.fillRect(0,H*.73,W,H*.27);for(let i=0;i<260;i++){const x=rand()*W,y=H*(.74+rand()*.26);ctx.strokeStyle=rand()>.5?palette[2]:palette[4];ctx.globalAlpha=.2+rand()*.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+5+rand()*55,y);ctx.stroke()}ctx.globalAlpha=1}
+  if(forest||!ocean){for(let i=0;i<(forest?145:40);i++){const x=rand()*W,y=H*(.83+rand()*.19),r=12+rand()*(forest?75:35);poly([[x,y-r],[x-r*.32,y],[x+r*.32,y]],palette[4])}}
+ }
+}
+
+document.querySelectorAll('.sw canvas').forEach((c,i)=>drawArt(c,c.dataset.prompt,c.dataset.style,(i+3)*7919));
+if('IntersectionObserver' in window&&!location.hash){
+ document.documentElement.classList.add('js');
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -60px'});
+ document.querySelectorAll('.band h2,.band-intro,.f,.pane,.sw').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+}
+})();
+</script>
+</body>
+</html>
